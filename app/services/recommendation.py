@@ -1,0 +1,208 @@
+import pandas as pd
+import re
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.neighbors import NearestNeighbors
+
+
+class RecipeRecommender:
+    def __init__(self, dataset_path="data/cleaned_recipes.csv"):
+        self.recipes = pd.read_csv(dataset_path)
+
+        self.recipes["cleaned_ingredients"] = (
+            self.recipes["cleaned_ingredients"].fillna("")
+        )
+
+        self.recipes["total_time"] = self.recipes["total_time"].fillna("")
+        self.recipes["rating"] = self.recipes["rating"].fillna("Not available")
+        self.recipes["img_src"] = self.recipes["img_src"].fillna("")
+        self.recipes["url"] = self.recipes["url"].fillna("")
+        self.recipes["cuisine_path"] = self.recipes["cuisine_path"].fillna("")
+
+        self.vectorizer = TfidfVectorizer(
+            stop_words="english",
+            ngram_range=(1, 2)
+        )
+
+        self.ingredient_matrix = self.vectorizer.fit_transform(
+            self.recipes["cleaned_ingredients"]
+        )
+
+        self.model = NearestNeighbors(
+            n_neighbors=min(150, len(self.recipes)),
+            metric="cosine",
+            algorithm="brute"
+        )
+
+        self.model.fit(self.ingredient_matrix)
+
+    def normalize_ingredient(self, ingredient):
+        ingredient = str(ingredient).lower().strip()
+
+        ingredient = re.sub(r"[^a-zA-Z\s]", " ", ingredient)
+        ingredient = re.sub(r"\s+", " ", ingredient).strip()
+
+        if ingredient.endswith("ies"):
+            ingredient = ingredient[:-3] + "y"
+        elif ingredient.endswith("es"):
+            ingredient = ingredient[:-2]
+        elif ingredient.endswith("s") and len(ingredient) > 3:
+            ingredient = ingredient[:-1]
+
+        return ingredient
+
+    def extract_minutes(self, time_text):
+        if pd.isna(time_text):
+            return None
+
+        time_text = str(time_text).lower()
+
+        hours = 0
+        minutes = 0
+
+        hour_match = re.search(r"(\d+)\s*(hr|hrs|hour|hours)", time_text)
+        minute_match = re.search(r"(\d+)\s*(min|mins|minute|minutes)", time_text)
+
+        if hour_match:
+            hours = int(hour_match.group(1))
+
+        if minute_match:
+            minutes = int(minute_match.group(1))
+
+        if not hour_match and not minute_match:
+            number_match = re.search(r"\d+", time_text)
+            if number_match:
+                minutes = int(number_match.group())
+
+        return hours * 60 + minutes
+
+    def estimate_difficulty(self, total_time):
+        minutes = self.extract_minutes(total_time)
+
+        if minutes is None:
+            return "Medium"
+
+        if minutes <= 30:
+            return "Easy"
+        elif minutes <= 60:
+            return "Medium"
+        else:
+            return "Hard"
+
+    def calculate_ingredient_match(self, user_ingredients, recipe_ingredients):
+        recipe_ingredients = str(recipe_ingredients).lower()
+
+        matched_count = 0
+        valid_user_ingredients = []
+
+        for ingredient in user_ingredients:
+            cleaned_ingredient = self.normalize_ingredient(ingredient)
+
+            if cleaned_ingredient:
+                valid_user_ingredients.append(cleaned_ingredient)
+
+        if len(valid_user_ingredients) == 0:
+            return 0
+
+        for ingredient in valid_user_ingredients:
+            if ingredient in recipe_ingredients:
+                matched_count += 1
+
+        return round((matched_count / len(valid_user_ingredients)) * 100, 2)
+
+    def calculate_final_score(self, ingredient_match_score, tfidf_score):
+        if ingredient_match_score == 100:
+            return 100
+
+        final_score = (
+            ingredient_match_score * 0.75
+        ) + (
+            tfidf_score * 0.25
+        )
+
+        return round(final_score, 2)
+
+    def recommend(
+        self,
+        user_ingredients,
+        quantity_text="",
+        max_time=None,
+        difficulty=None,
+        top_n=5
+    ):
+        user_ingredients = [
+            self.normalize_ingredient(ingredient)
+            for ingredient in user_ingredients
+            if ingredient.strip()
+        ]
+
+        user_input = " ".join(user_ingredients)
+
+        if quantity_text:
+            user_input = user_input + " " + quantity_text
+
+        user_input = user_input.lower()
+
+        user_vector = self.vectorizer.transform([user_input])
+
+        search_count = min(150, len(self.recipes))
+
+        distances, indices = self.model.kneighbors(
+            user_vector,
+            n_neighbors=search_count
+        )
+
+        recommendations = []
+
+        for index, distance in zip(indices[0], distances[0]):
+            recipe = self.recipes.iloc[index]
+
+            recipe_time = self.extract_minutes(recipe["total_time"])
+
+            if max_time:
+                if recipe_time is not None and recipe_time > int(max_time):
+                    continue
+
+            estimated_difficulty = self.estimate_difficulty(recipe["total_time"])
+
+            if difficulty:
+                if estimated_difficulty.lower() != difficulty.lower():
+                    continue
+
+            tfidf_score = round((1 - distance) * 100, 2)
+
+            ingredient_match_score = self.calculate_ingredient_match(
+                user_ingredients,
+                recipe["cleaned_ingredients"]
+            )
+
+            final_score = self.calculate_final_score(
+                ingredient_match_score,
+                tfidf_score
+            )
+
+            recommendations.append({
+                "recipe_id": recipe["recipe_id"],
+                "recipe_name": recipe["recipe_name"],
+                "ingredients": recipe["ingredients"],
+                "directions": recipe["directions"],
+                "rating": recipe["rating"],
+                "prep_time": recipe["prep_time"],
+                "cook_time": recipe["cook_time"],
+                "total_time": recipe["total_time"],
+                "servings": recipe["servings"],
+                "cuisine_path": recipe["cuisine_path"],
+                "url": recipe["url"],
+                "img_src": recipe["img_src"],
+                "difficulty": estimated_difficulty,
+                "similarity_score": final_score,
+                "ingredient_match_score": ingredient_match_score,
+                "tfidf_score": tfidf_score
+            })
+
+        recommendations = sorted(
+            recommendations,
+            key=lambda x: x["similarity_score"],
+            reverse=True
+        )
+
+        return recommendations[:top_n]

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Your Search History</h1>
+
+{% if history %}
+    {% for item in history %}
+        <div>
+            <p><strong>Searched Ingredients:</strong> {{ item.searched_ingredients }}</p>
+            <p><strong>Recommended Recipe:</strong> {{ item.recommended_recipe_name }}</p>
+            <p><strong>Date:</strong> {{ item.searched_at }}</p>
+        </div>
+        <hr>
+    {% endfor %}
+{% else %}
+    <p>You have no search history yet.</p>
+{% endif %}
+
+<a href="{{ url_for('main.home') }}">Back to Home</a>
+
+{% endblock %}
