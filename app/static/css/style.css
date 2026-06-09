@@ -976,3 +976,217 @@ footer {
     background-color: #fff3e6;
     color: #e85d04;
 }
+
+.youtube-btn {
+    display: block;
+    width: fit-content;
+    margin-top: 12px;
+    background-color: #ff0000;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.favourite-btn {
+    display: inline-block;
+    margin-top: 12px;
+    background-color: #e85d04;
+    color: #ffffff;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.favourite-btn:hover {
+    background-color: #dc2f02;
+}
+
+.login-note {
+    margin-top: 12px;
+    color: #555555;
+}
+
+.login-note a {
+    color: #e85d04;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.history-card {
+    display: flex;
+    gap: 20px;
+    background-color: #ffffff;
+    padding: 22px;
+    border-radius: 18px;
+    border-left: 6px solid #e85d04;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.history-img {
+    width: 150px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 14px;
+}
+
+.history-card-content {
+    flex: 1;
+}
+
+.history-actions {
+    margin-top: 14px;
+}
+
+.history-actions a {
+    display: inline-block;
+    background-color: #e85d04;
+    color: #ffffff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    margin-right: 8px;
+}
+
+.youtube-history-btn {
+    background-color: #ff0000 !important;
+}
+
+@media (max-width: 768px) {
+    .history-card {
+        flex-direction: column;
+    }
+
+    .history-img {
+        width: 100%;
+        height: 200px;
+    }
+}
+
+.remove-form {
+    display: inline-block;
+}
+
+.remove-history-btn {
+    display: inline-block;
+    background-color: #444444;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+
+}
+
+.remove-history-btn:hover {
+    background-color: #222222;
+}
+
+/* ================================
+   History-Based Home Recommendations
+================================ */
+
+.history-recommend-section {
+    padding: 50px 8%;
+    background-color: #fff8f0;
+}
+
+.history-recommend-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.history-recommend-header h2 {
+    font-size: 34px;
+    color: #2b2b2b;
+    margin-bottom: 8px;
+}
+
+.history-recommend-header p {
+    color: #666666;
+}
+
+.history-recommend-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+}
+
+.history-recommend-card {
+    background-color: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
+}
+
+.history-recommend-card img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+}
+
+.history-recommend-content {
+    padding: 18px;
+}
+
+.history-recommend-content h3 {
+    font-size: 18px;
+    color: #333333;
+    margin-bottom: 10px;
+}
+
+.history-recommend-content p {
+    color: #555555;
+    margin-bottom: 7px;
+}
+
+.history-recommend-content a {
+    display: inline-block;
+    margin-top: 10px;
+    background-color: #e85d04;
+    color: #ffffff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.youtube-mini-btn {
+    background-color: #ff0000 !important;
+    margin-left: 5px;
+}
+
+.no-history-recommend {
+    max-width: 650px;
+    margin: auto;
+    text-align: center;
+    background-color: #ffffff;
+    padding: 25px;
+    border-radius: 16px;
+    color: #555555;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.no-history-recommend a {
+    color: #e85d04;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+@media (max-width: 1000px) {
+    .history-recommend-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .history-recommend-grid {
+        grid-template-columns: 1fr;
+    }
+}

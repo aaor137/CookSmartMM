@@ -51,6 +51,27 @@
                         <a class="recipe-link" href="{{ recipe.url }}" target="_blank">
                             View Original Recipe
                         </a>
+                        <a href="{{ recipe.youtube_search }}" target="_blank" class="youtube-btn">
+    Watch Cooking Video
+</a>
+{% if current_user.is_authenticated %}
+    <form method="POST" action="{{ url_for('main.add_favourite') }}">
+        <input type="hidden" name="recipe_id" value="{{ recipe.recipe_id }}">
+        <input type="hidden" name="recipe_name" value="{{ recipe.recipe_name }}">
+        <input type="hidden" name="searched_ingredients" value="{{ ingredients }}">
+        <input type="hidden" name="recipe_image" value="{{ recipe.img_src }}">
+        <input type="hidden" name="recipe_url" value="{{ recipe.url }}">
+        <input type="hidden" name="youtube_search" value="{{ recipe.youtube_search }}">
+
+        <button type="submit" class="favourite-btn">
+            Add to Favourite
+        </button>
+    </form>
+{% else %}
+    <p class="login-note">
+        <a href="{{ url_for('main.login') }}">Login</a> to save this recipe as favourite.
+    </p>
+{% endif %}
                     {% endif %}
                 </div>
             </div>

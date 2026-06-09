@@ -8,15 +8,15 @@ class RecipeRecommender:
     def __init__(self, dataset_path="data/cleaned_recipes.csv"):
         self.recipes = pd.read_csv(dataset_path)
 
-        self.recipes["cleaned_ingredients"] = (
-            self.recipes["cleaned_ingredients"].fillna("")
-        )
-
+        self.recipes["cleaned_ingredients"] = self.recipes["cleaned_ingredients"].fillna("")
         self.recipes["total_time"] = self.recipes["total_time"].fillna("")
         self.recipes["rating"] = self.recipes["rating"].fillna("Not available")
         self.recipes["img_src"] = self.recipes["img_src"].fillna("")
         self.recipes["url"] = self.recipes["url"].fillna("")
         self.recipes["cuisine_path"] = self.recipes["cuisine_path"].fillna("")
+        self.recipes["servings"] = self.recipes["servings"].fillna("Not available")
+        self.recipes["prep_time"] = self.recipes["prep_time"].fillna("Not available")
+        self.recipes["cook_time"] = self.recipes["cook_time"].fillna("Not available")
 
         self.vectorizer = TfidfVectorizer(
             stop_words="english",
@@ -37,7 +37,6 @@ class RecipeRecommender:
 
     def normalize_ingredient(self, ingredient):
         ingredient = str(ingredient).lower().strip()
-
         ingredient = re.sub(r"[^a-zA-Z\s]", " ", ingredient)
         ingredient = re.sub(r"\s+", " ", ingredient).strip()
 
@@ -91,7 +90,6 @@ class RecipeRecommender:
     def calculate_ingredient_match(self, user_ingredients, recipe_ingredients):
         recipe_ingredients = str(recipe_ingredients).lower()
 
-        matched_count = 0
         valid_user_ingredients = []
 
         for ingredient in user_ingredients:
@@ -103,6 +101,8 @@ class RecipeRecommender:
         if len(valid_user_ingredients) == 0:
             return 0
 
+        matched_count = 0
+
         for ingredient in valid_user_ingredients:
             if ingredient in recipe_ingredients:
                 matched_count += 1
@@ -113,13 +113,50 @@ class RecipeRecommender:
         if ingredient_match_score == 100:
             return 100
 
-        final_score = (
-            ingredient_match_score * 0.75
-        ) + (
-            tfidf_score * 0.25
-        )
+        final_score = (ingredient_match_score * 0.75) + (tfidf_score * 0.25)
 
         return round(final_score, 2)
+
+    def create_youtube_link(self, recipe_name):
+        return (
+            "https://www.youtube.com/results?search_query="
+            + str(recipe_name).replace(" ", "+")
+            + "+recipe"
+        )
+
+    def build_recipe_dictionary(
+        self,
+        recipe,
+        estimated_difficulty,
+        similarity_score,
+        ingredient_match_score=None,
+        tfidf_score=None
+    ):
+        recipe_data = {
+            "recipe_id": recipe["recipe_id"],
+            "recipe_name": recipe["recipe_name"],
+            "ingredients": recipe["ingredients"],
+            "directions": recipe["directions"],
+            "rating": recipe["rating"],
+            "prep_time": recipe["prep_time"],
+            "cook_time": recipe["cook_time"],
+            "total_time": recipe["total_time"],
+            "servings": recipe["servings"],
+            "cuisine_path": recipe["cuisine_path"],
+            "url": recipe["url"],
+            "img_src": recipe["img_src"],
+            "difficulty": estimated_difficulty,
+            "similarity_score": similarity_score,
+            "youtube_search": self.create_youtube_link(recipe["recipe_name"])
+        }
+
+        if ingredient_match_score is not None:
+            recipe_data["ingredient_match_score"] = ingredient_match_score
+
+        if tfidf_score is not None:
+            recipe_data["tfidf_score"] = tfidf_score
+
+        return recipe_data
 
     def recommend(
         self,
@@ -180,24 +217,15 @@ class RecipeRecommender:
                 tfidf_score
             )
 
-            recommendations.append({
-                "recipe_id": recipe["recipe_id"],
-                "recipe_name": recipe["recipe_name"],
-                "ingredients": recipe["ingredients"],
-                "directions": recipe["directions"],
-                "rating": recipe["rating"],
-                "prep_time": recipe["prep_time"],
-                "cook_time": recipe["cook_time"],
-                "total_time": recipe["total_time"],
-                "servings": recipe["servings"],
-                "cuisine_path": recipe["cuisine_path"],
-                "url": recipe["url"],
-                "img_src": recipe["img_src"],
-                "difficulty": estimated_difficulty,
-                "similarity_score": final_score,
-                "ingredient_match_score": ingredient_match_score,
-                "tfidf_score": tfidf_score
-            })
+            recipe_data = self.build_recipe_dictionary(
+                recipe=recipe,
+                estimated_difficulty=estimated_difficulty,
+                similarity_score=final_score,
+                ingredient_match_score=ingredient_match_score,
+                tfidf_score=tfidf_score
+            )
+
+            recommendations.append(recipe_data)
 
         recommendations = sorted(
             recommendations,
@@ -206,3 +234,65 @@ class RecipeRecommender:
         )
 
         return recommendations[:top_n]
+
+    def recommend_from_history(self, history_items, top_n=4):
+        """
+        Recommend recipes based only on user's saved favourite meals.
+        """
+
+        if not history_items:
+            return []
+
+        history_text_parts = []
+        saved_recipe_names = []
+
+        for item in history_items:
+            if item.recipe_name:
+                history_text_parts.append(item.recipe_name)
+                saved_recipe_names.append(item.recipe_name.lower())
+
+            if item.searched_ingredients:
+                history_text_parts.append(item.searched_ingredients)
+
+        history_query = " ".join(history_text_parts).lower()
+
+        if not history_query.strip():
+            return []
+
+        user_vector = self.vectorizer.transform([history_query])
+
+        search_count = min(100, len(self.recipes))
+
+        distances, indices = self.model.kneighbors(
+            user_vector,
+            n_neighbors=search_count
+        )
+
+        recommendations = []
+
+        for index, distance in zip(indices[0], distances[0]):
+            recipe = self.recipes.iloc[index]
+
+            recipe_name = str(recipe["recipe_name"]).lower()
+
+            if recipe_name in saved_recipe_names:
+                continue
+
+            estimated_difficulty = self.estimate_difficulty(recipe["total_time"])
+            tfidf_score = round((1 - distance) * 100, 2)
+
+            recipe_data = self.build_recipe_dictionary(
+                recipe=recipe,
+                estimated_difficulty=estimated_difficulty,
+                similarity_score=tfidf_score
+            )
+
+            recommendations.append(recipe_data)
+
+            if len(recommendations) == top_n:
+                break
+
+        return recommendations
+
+    
+    

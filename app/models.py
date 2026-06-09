@@ -23,6 +23,13 @@ class UserHistory(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    searched_ingredients = db.Column(db.Text, nullable=False)
-    recommended_recipe_name = db.Column(db.String(200), nullable=True)
-    searched_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    recipe_id = db.Column(db.String(50), nullable=True)
+    recipe_name = db.Column(db.String(200), nullable=False)
+    searched_ingredients = db.Column(db.Text, nullable=True)
+
+    recipe_image = db.Column(db.Text, nullable=True)
+    recipe_url = db.Column(db.Text, nullable=True)
+    youtube_search = db.Column(db.Text, nullable=True)
+
+    saved_at = db.Column(db.DateTime, default=datetime.utcnow)

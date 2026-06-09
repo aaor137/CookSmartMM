@@ -53,9 +53,24 @@ INGREDIENT_LIST = load_ingredient_list()
 
 @main.route("/")
 def home():
+    history_recommendations = []
+
+    if current_user.is_authenticated:
+        user_history = UserHistory.query.filter_by(
+            user_id=current_user.id
+        ).order_by(
+            UserHistory.saved_at.desc()
+        ).limit(5).all()
+
+        history_recommendations = recommender.recommend_from_history(
+            user_history,
+            top_n=4
+        )
+
     return render_template(
         "index.html",
-        ingredient_suggestions=INGREDIENT_LIST
+        ingredient_suggestions=INGREDIENT_LIST,
+        history_recommendations=history_recommendations
     )
 
 
@@ -94,22 +109,46 @@ def recommend():
 
     searched_ingredients = ", ".join(user_ingredients)
 
-    if current_user.is_authenticated:
-        for recipe in recommendations:
-            history = UserHistory(
-                user_id=current_user.id,
-                searched_ingredients=searched_ingredients,
-                recommended_recipe_name=recipe["recipe_name"]
-            )
-            db.session.add(history)
-
-        db.session.commit()
-
     return render_template(
         "results.html",
         ingredients=searched_ingredients,
         recommendations=recommendations
     )
+
+@main.route("/add-favourite", methods=["POST"])
+@login_required
+def add_favourite():
+    recipe_id = request.form.get("recipe_id")
+    recipe_name = request.form.get("recipe_name")
+    searched_ingredients = request.form.get("searched_ingredients")
+    recipe_image = request.form.get("recipe_image")
+    recipe_url = request.form.get("recipe_url")
+    youtube_search = request.form.get("youtube_search")
+
+    existing_favourite = UserHistory.query.filter_by(
+        user_id=current_user.id,
+        recipe_name=recipe_name
+    ).first()
+
+    if existing_favourite:
+        flash("This recipe is already in your favourites.")
+        return redirect(url_for("main.history"))
+
+    favourite = UserHistory(
+        user_id=current_user.id,
+        recipe_id=recipe_id,
+        recipe_name=recipe_name,
+        searched_ingredients=searched_ingredients,
+        recipe_image=recipe_image,
+        recipe_url=recipe_url,
+        youtube_search=youtube_search
+    )
+
+    db.session.add(favourite)
+    db.session.commit()
+
+    flash("Recipe added to your favourites.")
+    return redirect(url_for("main.history"))
 
 @main.route("/register", methods=["GET", "POST"])
 def register():
@@ -169,12 +208,25 @@ def logout():
 @main.route("/history")
 @login_required
 def history():
-    user_history = UserHistory.query.filter_by(
+    favourites = UserHistory.query.filter_by(
         user_id=current_user.id
     ).order_by(
-        UserHistory.searched_at.desc()
+        UserHistory.saved_at.desc()
     ).all()
 
-    return render_template("history.html", history=user_history)
+    return render_template("history.html", history=favourites)
 
 
+@main.route("/remove-favourite/<int:history_id>", methods=["POST"])
+@login_required
+def remove_favourite(history_id):
+    favourite = UserHistory.query.filter_by(
+        id=history_id,
+        user_id=current_user.id
+    ).first_or_404()
+
+    db.session.delete(favourite)
+    db.session.commit()
+
+    flash("Recipe removed from your favourites.")
+    return redirect(url_for("main.history"))

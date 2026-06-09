@@ -180,6 +180,59 @@
         </form>
     </div>
 </section>
+
+<section class="history-recommend-section">
+    <div class="history-recommend-header">
+        <h2>Recommended for You</h2>
+        <p>These recipe suggestions are based on your saved favourite meals.</p>
+    </div>
+
+    {% if current_user.is_authenticated %}
+        {% if history_recommendations %}
+            <div class="history-recommend-grid">
+                {% for recipe in history_recommendations %}
+                    <div class="history-recommend-card">
+
+                        {% if recipe.img_src %}
+                            <img src="{{ recipe.img_src }}" alt="{{ recipe.recipe_name }}">
+                        {% endif %}
+
+                        <div class="history-recommend-content">
+                            <h3>{{ recipe.recipe_name }}</h3>
+
+                            <p><strong>Match:</strong> {{ recipe.similarity_score }}%</p>
+                            <p><strong>Difficulty:</strong> {{ recipe.difficulty }}</p>
+                            <p><strong>Total Time:</strong> {{ recipe.total_time }}</p>
+
+                            {% if recipe.url %}
+                                <a href="{{ recipe.url }}" target="_blank">View Recipe</a>
+                            {% endif %}
+
+                            {% if recipe.youtube_search %}
+                                <a href="{{ recipe.youtube_search }}" target="_blank" class="youtube-mini-btn">
+                                    Watch Video
+                                </a>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-history-recommend">
+                <p>
+                    Save some favourite meals first, then personalized recommendations will appear here.
+                </p>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="no-history-recommend">
+            <p>
+                <a href="{{ url_for('main.login') }}">Login</a> to see personalized recipe recommendations based on your favourite meals.
+            </p>
+        </div>
+    {% endif %}
+</section>
 <script>
     let currentCookSlide = 0;
 
