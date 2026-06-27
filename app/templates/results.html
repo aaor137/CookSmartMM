@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="results-header">
+    <h1>Recommended Recipes</h1>
+    <p>Based on your ingredients: <strong>{{ ingredients }}</strong></p>
+    <a class="back-link" href="{{ url_for('main.home') }}">Search Again</a>
+</section>
+
+<section class="recipe-grid">
+    {% if recommendations %}
+        {% for recipe in recommendations %}
+            <div class="recipe-card">
+
+                {% if recipe.img_src %}
+                    <img 
+                        src="{{ recipe.img_src }}" 
+                        alt="{{ recipe.recipe_name }}"
+                        class="recipe-image"
+                    >
+                {% else %}
+                    <div class="no-image">No Image Available</div>
+                {% endif %}
+
+                <div class="recipe-content">
+                    <h2>{{ recipe.recipe_name }}</h2>
+
+                    <div class="recipe-meta">
+                        <span>Rating: {{ recipe.rating }}</span>
+                        <p><strong>Match Score:</strong> {{ recipe.similarity_score }}%</p>
+                    </div>
+
+                    <p><strong>Prep Time:</strong> {{ recipe.prep_time }}</p>
+                    <p><strong>Cook Time:</strong> {{ recipe.cook_time }}</p>
+                    <p><strong>Total Time:</strong> {{ recipe.total_time }}</p>
+                    <p><strong>Servings:</strong> {{ recipe.servings }}</p>
+                    <p><strong>Cuisine:</strong> {{ recipe.cuisine_path }}</p>
+
+                    <details>
+                        <summary>View Ingredients</summary>
+                        <p>{{ recipe.ingredients }}</p>
+                    </details>
+
+                    <details>
+                        <summary>View Directions</summary>
+                        <p>{{ recipe.directions }}</p>
+                    </details>
+
+                    {% if recipe.url %}
+                        <a class="recipe-link" href="{{ recipe.url }}" target="_blank">
+                            View Original Recipe
+                        </a>
+                        <a href="{{ recipe.youtube_search }}" target="_blank" class="youtube-btn">
+    Watch Cooking Video
+</a>
+{% if current_user.is_authenticated %}
+    <form method="POST" action="{{ url_for('main.add_favourite') }}">
+        <input type="hidden" name="recipe_id" value="{{ recipe.recipe_id }}">
+        <input type="hidden" name="recipe_name" value="{{ recipe.recipe_name }}">
+        <input type="hidden" name="searched_ingredients" value="{{ ingredients }}">
+        <input type="hidden" name="recipe_image" value="{{ recipe.img_src }}">
+        <input type="hidden" name="recipe_url" value="{{ recipe.url }}">
+        <input type="hidden" name="youtube_search" value="{{ recipe.youtube_search }}">
+
+        <button type="submit" class="favourite-btn">
+            Add to Favourite
+        </button>
+    </form>
+{% else %}
+    <p class="login-note">
+        <a href="{{ url_for('main.login') }}">Login</a> to save this recipe as favourite.
+    </p>
+{% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No suitable recipes found.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

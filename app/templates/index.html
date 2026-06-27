@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="csm-slider">
+
+    <div class="csm-slide csm-active">
+        <div class="csm-slide-text">
+            <span class="csm-badge">Welcome to CookSmartMM</span>
+            <h1>Find Recipes Using Ingredients You Already Have</h1>
+            <p>
+                Enter your available ingredients and CookSmartMM will recommend
+                suitable recipes to help you decide what to cook.
+            </p>
+            <a href="#search-form" class="csm-slide-btn">Start Searching</a>
+        </div>
+
+        <div class="csm-slide-image">
+            <img src="{{ url_for('static', filename='images/slider1.jpeg') }}" alt="Fresh ingredients">
+        </div>
+    </div>
+
+    <div class="csm-slide">
+        <div class="csm-slide-text">
+            <span class="csm-badge">Smart Recommendation</span>
+            <h1>Ingredient-Based Recipe Matching</h1>
+            <p>
+                CookSmartMM uses recipe data and ingredient matching to suggest
+                recipes that are relevant to your input.
+            </p>
+            <a href="#search-form" class="csm-slide-btn">Find Recipes</a>
+        </div>
+
+        <div class="csm-slide-image">
+            <img src="{{ url_for('static', filename='images/slider2.jpeg') }}" alt="Cooking recipe">
+        </div>
+    </div>
+
+    <div class="csm-slide">
+        <div class="csm-slide-text">
+            <span class="csm-badge">Easy Cooking Support</span>
+            <h1>Filter Recipes by Time and Difficulty</h1>
+            <p>
+                Choose cooking time and difficulty filters to find recipes that
+                match your cooking situation.
+            </p>
+            <a href="#search-form" class="csm-slide-btn">Explore Recipes</a>
+        </div>
+
+        <div class="csm-slide-image">
+            <img src="{{ url_for('static', filename='images/slider3.jpeg') }}" alt="Prepared food">
+        </div>
+    </div>
+
+    <button class="csm-slider-btn csm-prev" type="button">&#10094;</button>
+    <button class="csm-slider-btn csm-next" type="button">&#10095;</button>
+
+    <div class="csm-dots">
+        <span class="csm-dot csm-dot-active"></span>
+        <span class="csm-dot"></span>
+        <span class="csm-dot"></span>
+    </div>
+
+</section>
+<section class="search-section" id="search-form">
+    <div class="search-card">
+
+        <div class="search-header">
+            <h1>Find Recipes with Your Ingredients</h1>
+            <p>
+                Enter up to three ingredients with their quantity or weight.
+                You can also filter recipes by difficulty and cooking time.
+            </p>
+        </div>
+
+        <form method="POST" action="{{ url_for('main.recommend') }}" class="recipe-search-form">
+
+            <datalist id="ingredientSuggestions">
+    {% for ingredient in ingredient_suggestions %}
+        <option value="{{ ingredient }}">
+    {% endfor %}
+</datalist>
+
+            <div class="ingredient-grid">
+
+                <div class="ingredient-box">
+                    <h3>Ingredient 1</h3>
+
+                    <label>Ingredient Name</label>
+                    <input 
+    type="text" 
+    name="ingredient1" 
+    list="ingredientSuggestions"
+    placeholder="Example: chicken"
+    autocomplete="off"
+    required
+>
+
+                    <label>Weight / Quantity</label>
+                    <input 
+                        type="text" 
+                        name="weight1" 
+                        placeholder="Example: 500g, 2 pieces"
+                    >
+                </div>
+
+                <div class="ingredient-box">
+                    <h3>Ingredient 2</h3>
+
+                    <label>Ingredient Name</label>
+                    <input 
+    type="text" 
+    name="ingredient2" 
+    list="ingredientSuggestions"
+    placeholder="Example: potato"
+    autocomplete="off"
+>
+
+                    <label>Weight / Quantity</label>
+                    <input 
+                        type="text" 
+                        name="weight2" 
+                        placeholder="Example: 200g, 1 cup"
+                    >
+                </div>
+
+                <div class="ingredient-box">
+                    <h3>Ingredient 3</h3>
+
+                    <label>Ingredient Name</label>
+                    <input 
+    type="text" 
+    name="ingredient3" 
+    list="ingredientSuggestions"
+    placeholder="Example: onion"
+    autocomplete="off"
+>
+
+                    <label>Weight / Quantity</label>
+                    <input 
+                        type="text" 
+                        name="weight3" 
+                        placeholder="Example: 1 piece, 100g"
+                    >
+                </div>
+
+            </div>
+
+            <div class="filter-row">
+
+                <div class="filter-group">
+                    <label>Difficulty</label>
+                    <select name="difficulty">
+                        <option value="">Any difficulty</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Maximum Cooking Time</label>
+                    <select name="max_time">
+                        <option value="">Any time</option>
+                        <option value="15">Under 15 minutes</option>
+                        <option value="30">Under 30 minutes</option>
+                        <option value="45">Under 45 minutes</option>
+                        <option value="60">Under 1 hour</option>
+                        <option value="90">Under 1 hour 30 minutes</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="search-button">
+                Find Recipes
+            </button>
+
+
+        </form>
+    </div>
+</section>
+
+<section class="history-recommend-section">
+    <div class="history-recommend-header">
+        <h2>Recommended for You</h2>
+        <p>These recipe suggestions are based on your saved favourite meals.</p>
+    </div>
+
+    {% if current_user.is_authenticated %}
+        {% if history_recommendations %}
+            <div class="history-recommend-grid">
+                {% for recipe in history_recommendations %}
+                    <div class="history-recommend-card">
+
+                        {% if recipe.img_src %}
+                            <img src="{{ recipe.img_src }}" alt="{{ recipe.recipe_name }}">
+                        {% endif %}
+
+                        <div class="history-recommend-content">
+                            <h3>{{ recipe.recipe_name }}</h3>
+
+                            <p><strong>Match:</strong> {{ recipe.similarity_score }}%</p>
+                            <p><strong>Difficulty:</strong> {{ recipe.difficulty }}</p>
+                            <p><strong>Total Time:</strong> {{ recipe.total_time }}</p>
+
+                            {% if recipe.url %}
+                                <a href="{{ recipe.url }}" target="_blank">View Recipe</a>
+                            {% endif %}
+
+                            {% if recipe.youtube_search %}
+                                <a href="{{ recipe.youtube_search }}" target="_blank" class="youtube-mini-btn">
+                                    Watch Video
+                                </a>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-history-recommend">
+                <p>
+                    Save some favourite meals first, then personalized recommendations will appear here.
+                </p>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="no-history-recommend">
+            <p>
+                <a href="{{ url_for('main.login') }}">Login</a> to see personalized recipe recommendations based on your favourite meals.
+            </p>
+        </div>
+    {% endif %}
+</section>
+<script>
+    let currentCookSlide = 0;
+
+    const cookSlides = document.querySelectorAll(".csm-slide");
+    const cookDots = document.querySelectorAll(".csm-dot");
+    const cookNextBtn = document.querySelector(".csm-next");
+    const cookPrevBtn = document.querySelector(".csm-prev");
+
+    function showCookSlide(index) {
+        cookSlides.forEach(function(slide) {
+            slide.classList.remove("csm-active");
+        });
+
+        cookDots.forEach(function(dot) {
+            dot.classList.remove("csm-dot-active");
+        });
+
+        cookSlides[index].classList.add("csm-active");
+
+        if (cookDots[index]) {
+            cookDots[index].classList.add("csm-dot-active");
+        }
+    }
+
+    function nextCookSlide() {
+        currentCookSlide++;
+
+        if (currentCookSlide >= cookSlides.length) {
+            currentCookSlide = 0;
+        }
+
+        showCookSlide(currentCookSlide);
+    }
+
+    function previousCookSlide() {
+        currentCookSlide--;
+
+        if (currentCookSlide < 0) {
+            currentCookSlide = cookSlides.length - 1;
+        }
+
+        showCookSlide(currentCookSlide);
+    }
+
+    if (cookNextBtn) {
+        cookNextBtn.addEventListener("click", nextCookSlide);
+    }
+
+    if (cookPrevBtn) {
+        cookPrevBtn.addEventListener("click", previousCookSlide);
+    }
+
+    cookDots.forEach(function(dot, index) {
+        dot.addEventListener("click", function() {
+            currentCookSlide = index;
+            showCookSlide(currentCookSlide);
+        });
+    });
+
+    if (cookSlides.length > 0) {
+        setInterval(nextCookSlide, 3000);
+    }
+</script>
+{% endblock %}
