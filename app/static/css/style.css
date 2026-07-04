@@ -1190,3 +1190,15 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+.substitute-box {
+    margin-top: 12px;
+    padding: 14px;
+    background-color: #fff3e6;
+    border-left: 5px solid #e85d04;
+    border-radius: 10px;
+}
+
+.substitute-box h4 {
+    margin-bottom: 8px;
+    color: #e85d04;
+}

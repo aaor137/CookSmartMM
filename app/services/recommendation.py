@@ -2,6 +2,7 @@ import pandas as pd
 import re
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.neighbors import NearestNeighbors
+from app.services.substitution import get_substitutes
 
 
 class RecipeRecommender:
@@ -117,6 +118,30 @@ class RecipeRecommender:
 
         return round(final_score, 2)
 
+    def find_missing_ingredients(self, user_ingredients, recipe_ingredients):
+        recipe_ingredients = str(recipe_ingredients).lower()
+
+        recipe_list = [
+            ingredient.strip()
+            for ingredient in recipe_ingredients.split(",")
+            if ingredient.strip()
+        ]
+
+        missing = []
+
+        for ingredient in recipe_list:
+            found = False
+
+            for user_ingredient in user_ingredients:
+                if self.normalize_ingredient(user_ingredient) in ingredient:
+                    found = True
+                    break
+
+            if not found:
+                missing.append(ingredient)
+
+        return missing[:5]
+
     def create_youtube_link(self, recipe_name):
         return (
             "https://www.youtube.com/results?search_query="
@@ -130,7 +155,9 @@ class RecipeRecommender:
         estimated_difficulty,
         similarity_score,
         ingredient_match_score=None,
-        tfidf_score=None
+        tfidf_score=None,
+        missing_ingredients=None,
+        substitutes=None
     ):
         recipe_data = {
             "recipe_id": recipe["recipe_id"],
@@ -155,6 +182,12 @@ class RecipeRecommender:
 
         if tfidf_score is not None:
             recipe_data["tfidf_score"] = tfidf_score
+
+        if missing_ingredients is not None:
+            recipe_data["missing_ingredients"] = missing_ingredients
+
+        if substitutes is not None:
+            recipe_data["substitutes"] = substitutes
 
         return recipe_data
 
@@ -217,12 +250,21 @@ class RecipeRecommender:
                 tfidf_score
             )
 
+            missing_ingredients = self.find_missing_ingredients(
+                user_ingredients,
+                recipe["cleaned_ingredients"]
+            )
+
+            substitute_suggestions = get_substitutes(missing_ingredients)
+
             recipe_data = self.build_recipe_dictionary(
                 recipe=recipe,
                 estimated_difficulty=estimated_difficulty,
                 similarity_score=final_score,
                 ingredient_match_score=ingredient_match_score,
-                tfidf_score=tfidf_score
+                tfidf_score=tfidf_score,
+                missing_ingredients=missing_ingredients,
+                substitutes=substitute_suggestions
             )
 
             recommendations.append(recipe_data)
@@ -236,10 +278,6 @@ class RecipeRecommender:
         return recommendations[:top_n]
 
     def recommend_from_history(self, history_items, top_n=4):
-        """
-        Recommend recipes based only on user's saved favourite meals.
-        """
-
         if not history_items:
             return []
 

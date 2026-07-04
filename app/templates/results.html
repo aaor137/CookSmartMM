@@ -14,17 +14,31 @@
             <div class="recipe-card">
 
                 {% if recipe.img_src %}
-                    <img 
-                        src="{{ recipe.img_src }}" 
-                        alt="{{ recipe.recipe_name }}"
-                        class="recipe-image"
-                    >
-                {% else %}
-                    <div class="no-image">No Image Available</div>
-                {% endif %}
+    {% if recipe.img_src.startswith('http') %}
+        <img src="{{ recipe.img_src }}" alt="{{ recipe.recipe_name }}" class="recipe-image">
+    {% else %}
+        <img src="{{ url_for('static', filename=recipe.img_src) }}" alt="{{ recipe.recipe_name }}" class="recipe-image">
+    {% endif %}
+{% endif %}
+                  
 
                 <div class="recipe-content">
                     <h2>{{ recipe.recipe_name }}</h2>
+                    {% if recipe.missing_ingredients %}
+    <p><strong>Missing Ingredients:</strong> {{ recipe.missing_ingredients | join(", ") }}</p>
+{% endif %}
+
+{% if recipe.substitutes %}
+    <div class="substitute-box">
+        <h4>Suggested Substitutes</h4>
+        {% for item, subs in recipe.substitutes.items() %}
+            <p>
+                <strong>{{ item }}:</strong>
+                {{ subs | join(", ") }}
+            </p>
+        {% endfor %}
+    </div>
+{% endif %}
 
                     <div class="recipe-meta">
                         <span>Rating: {{ recipe.rating }}</span>
