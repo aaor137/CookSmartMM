@@ -160,23 +160,30 @@ class RecipeRecommender:
         substitutes=None
     ):
         recipe_data = {
-            "recipe_id": recipe["recipe_id"],
-            "recipe_name": recipe["recipe_name"],
-            "ingredients": recipe["ingredients"],
-            "directions": recipe["directions"],
-            "rating": recipe["rating"],
-            "prep_time": recipe["prep_time"],
-            "cook_time": recipe["cook_time"],
-            "total_time": recipe["total_time"],
-            "servings": recipe["servings"],
-            "cuisine_path": recipe["cuisine_path"],
-            "url": recipe["url"],
-            "img_src": recipe["img_src"],
-            "difficulty": estimated_difficulty,
-            "similarity_score": similarity_score,
-            "youtube_search": self.create_youtube_link(recipe["recipe_name"])
-        }
+    "recipe_id": recipe["recipe_id"],
 
+    # English
+    "recipe_name": recipe["recipe_name"],
+    "ingredients": recipe["ingredients"],
+    "directions": recipe["directions"],
+
+    # Burmese
+    "recipe_name_my": recipe.get("recipe_name_my", ""),
+    "ingredients_my": recipe.get("ingredients_my", ""),
+    "directions_my": recipe.get("directions_my", ""),
+
+    "rating": recipe["rating"],
+    "prep_time": recipe["prep_time"],
+    "cook_time": recipe["cook_time"],
+    "total_time": recipe["total_time"],
+    "servings": recipe["servings"],
+    "cuisine_path": recipe["cuisine_path"],
+    "url": recipe["url"],
+    "img_src": recipe["img_src"],
+    "difficulty": estimated_difficulty,
+    "similarity_score": similarity_score,
+    "youtube_search": self.create_youtube_link(recipe["recipe_name"])
+}
         if ingredient_match_score is not None:
             recipe_data["ingredient_match_score"] = ingredient_match_score
 

@@ -1,18 +1,28 @@
 import pandas as pd
 import re
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, session, url_for, flash
 from flask_login import login_user, logout_user, login_required, current_user
 
 from app import db
 from app.models import User, UserHistory
 from app.services.recommendation import RecipeRecommender
+from app.translations import translations
 
 
 main = Blueprint("main", __name__)
 
 # Load recommendation system once
 recommender = RecipeRecommender()
+
+
+def get_text():
+    language = session.get("language", "en")
+
+    if language not in translations:
+        language = "en"
+
+    return translations[language]
 
 
 def load_ingredient_list():
@@ -70,7 +80,8 @@ def home():
     return render_template(
         "index.html",
         ingredient_suggestions=INGREDIENT_LIST,
-        history_recommendations=history_recommendations
+        history_recommendations=history_recommendations,
+        t=get_text()
     )
 
 
@@ -112,8 +123,10 @@ def recommend():
     return render_template(
         "results.html",
         ingredients=searched_ingredients,
-        recommendations=recommendations
+        recommendations=recommendations,
+        t=get_text()
     )
+
 
 @main.route("/add-favourite", methods=["POST"])
 @login_required
@@ -150,6 +163,7 @@ def add_favourite():
     flash("Recipe added to your favourites.")
     return redirect(url_for("main.history"))
 
+
 @main.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
@@ -163,10 +177,7 @@ def register():
             flash("This email is already registered. Please login instead.")
             return redirect(url_for("main.login"))
 
-        new_user = User(
-            username=username,
-            email=email
-        )
+        new_user = User(username=username, email=email)
         new_user.set_password(password)
 
         db.session.add(new_user)
@@ -175,7 +186,7 @@ def register():
         flash("Registration successful. Please login.")
         return redirect(url_for("main.login"))
 
-    return render_template("register.html")
+    return render_template("register.html", t=get_text())
 
 
 @main.route("/login", methods=["GET", "POST"])
@@ -194,7 +205,7 @@ def login():
         flash("Invalid email or password.")
         return redirect(url_for("main.login"))
 
-    return render_template("login.html")
+    return render_template("login.html", t=get_text())
 
 
 @main.route("/logout")
@@ -214,7 +225,11 @@ def history():
         UserHistory.saved_at.desc()
     ).all()
 
-    return render_template("history.html", history=favourites)
+    return render_template(
+        "history.html",
+        history=favourites,
+        t=get_text()
+    )
 
 
 @main.route("/remove-favourite/<int:history_id>", methods=["POST"])
@@ -230,3 +245,12 @@ def remove_favourite(history_id):
 
     flash("Recipe removed from your favourites.")
     return redirect(url_for("main.history"))
+
+
+@main.route("/language/<lang>")
+def change_language(lang):
+    if lang not in ["en", "my"]:
+        lang = "en"
+
+    session["language"] = lang
+    return redirect(request.referrer or url_for("main.home"))

@@ -7,76 +7,80 @@
 </head>
 <body>
 
-    <nav class="navbar">
-        <div class="nav-logo">
-            <a href="{{ url_for('main.home') }}">CookSmartMM</a>
-        </div>
+<nav class="navbar">
+    <div class="nav-logo">
+        <a href="{{ url_for('main.home') }}">🍽️ CookSmartMM</a>
+    </div>
 
-        <div class="nav-links">
-            <a href="{{ url_for('main.home') }}">Home</a>
+    <div class="nav-links">
+        <a href="{{ url_for('main.home') }}">{{ t.home }}</a>
 
-            {% if current_user.is_authenticated %}
-                <a href="{{ url_for('main.history') }}">History</a>
-                <a href="{{ url_for('main.logout') }}">Logout</a>
-                <span class="welcome-text">Hi, {{ current_user.username }}</span>
-            {% else %}
-                <a href="{{ url_for('main.login') }}">Login</a>
-                <a class="register-btn" href="{{ url_for('main.register') }}">Register</a>
-            {% endif %}
-        </div>
-    </nav>
-
-    {% with messages = get_flashed_messages() %}
-        {% if messages %}
-            <div class="flash-container">
-                {% for message in messages %}
-                    <p class="flash-message">{{ message }}</p>
-                {% endfor %}
-            </div>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('main.history') }}">{{ t.history }}</a>
+            <a href="{{ url_for('main.logout') }}">{{ t.logout }}</a>
+            <span class="welcome-text">{{ t.welcome }}, {{ current_user.username }}</span>
+        {% else %}
+            <a href="{{ url_for('main.login') }}">{{ t.login }}</a>
+            <a class="register-btn" href="{{ url_for('main.register') }}">{{ t.register }}</a>
         {% endif %}
-    {% endwith %}
 
-    {% block content %}
-    {% endblock %}
-<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+        <div class="language-switch">
+            <a href="{{ url_for('main.change_language', lang='en') }}">EN</a>
+            <span>|</span>
+            <a href="{{ url_for('main.change_language', lang='my') }}">မြန်မာ</a>
+        </div>
+    </div>
+</nav>
+
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        <div class="flash-container">
+            {% for message in messages %}
+                <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+{% block content %}
+{% endblock %}
+
 <footer class="site-footer">
     <div class="footer-container">
 
-        <div class="footer-section">
-            <h3>CookSmartMM</h3>
-            <p>
-                CookSmartMM is an ingredient-based recipe recommendation system
-                that helps users find suitable recipes using ingredients available at home.
-            </p>
+        <div class="footer-section footer-brand">
+            <h3>🍽️ CookSmartMM</h3>
+            <p>{{ t.footer_description }}</p>
         </div>
 
         <div class="footer-section">
-            <h4>Quick Links</h4>
-            <a href="{{ url_for('main.home') }}">Home</a>
+            <h4>{{ t.quick_links }}</h4>
+            <a href="{{ url_for('main.home') }}">{{ t.home }}</a>
 
             {% if current_user.is_authenticated %}
-                <a href="{{ url_for('main.history') }}">History</a>
-                <a href="{{ url_for('main.logout') }}">Logout</a>
+                <a href="{{ url_for('main.history') }}">{{ t.history }}</a>
+                <a href="{{ url_for('main.logout') }}">{{ t.logout }}</a>
             {% else %}
-                <a href="{{ url_for('main.login') }}">Login</a>
-                <a href="{{ url_for('main.register') }}">Register</a>
+                <a href="{{ url_for('main.login') }}">{{ t.login }}</a>
+                <a href="{{ url_for('main.register') }}">{{ t.register }}</a>
             {% endif %}
         </div>
 
         <div class="footer-section">
-            <h4>Features</h4>
-            <p>Ingredient-based search</p>
-            <p>Recipe recommendation</p>
-            <p>Cooking time filter</p>
-            <p>User search history</p>
+            <h4>{{ t.features }}</h4>
+            <p>{{ t.feature_ai }}</p>
+            <p>{{ t.feature_substitution }}</p>
+            <p>{{ t.feature_video }}</p>
+            <p>{{ t.feature_favourite }}</p>
         </div>
 
     </div>
 
     <div class="footer-bottom">
-        <p>&copy; 2026 CookSmartMM | Final Year Project</p>
+        <p>&copy; 2026 CookSmartMM | {{ t.final_year_project }}</p>
     </div>
 </footer>
+
 </body>
 </html>
 
