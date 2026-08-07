@@ -2,97 +2,409 @@
 
 {% block content %}
 
+
+<!-- =========================================================
+     RESULTS HEADER
+========================================================= -->
+
 <section class="results-header">
-    <h1>Recommended Recipes</h1>
-    <p>Based on your ingredients: <strong>{{ ingredients }}</strong></p>
-    <a class="back-link" href="{{ url_for('main.home') }}">Search Again</a>
+
+    <div class="results-header-content">
+
+        <h1>
+            {{ t.recommended_recipes }}
+        </h1>
+
+        <p>
+            {{ t.based_on_ingredients }}:
+            <strong>{{ ingredients }}</strong>
+        </p>
+
+        <a
+            class="back-link"
+            href="{{ url_for('main.home') }}"
+        >
+            {{ t.search_again }}
+        </a>
+
+    </div>
+
 </section>
 
-<section class="recipe-grid">
+
+<!-- =========================================================
+     RECIPE RESULTS
+========================================================= -->
+
+<section class="recipe-results-section">
+
     {% if recommendations %}
-        {% for recipe in recommendations %}
-            <div class="recipe-card">
 
-                {% if recipe.img_src %}
-    {% if recipe.img_src.startswith('http') %}
-        <img src="{{ recipe.img_src }}" alt="{{ recipe.recipe_name }}" class="recipe-image">
-    {% else %}
-        <img src="{{ url_for('static', filename=recipe.img_src) }}" alt="{{ recipe.recipe_name }}" class="recipe-image">
-    {% endif %}
-{% endif %}
-                  
+        <div class="recipe-grid">
 
-                <div class="recipe-content">
-                    <h2>{{ recipe.recipe_name }}</h2>
-                    {% if recipe.missing_ingredients %}
-    <p><strong>Missing Ingredients:</strong> {{ recipe.missing_ingredients | join(", ") }}</p>
-{% endif %}
+            {% for recipe in recommendations %}
 
-{% if recipe.substitutes %}
-    <div class="substitute-box">
-        <h4>Suggested Substitutes</h4>
-        {% for item, subs in recipe.substitutes.items() %}
-            <p>
-                <strong>{{ item }}:</strong>
-                {{ subs | join(", ") }}
-            </p>
-        {% endfor %}
-    </div>
-{% endif %}
+                <article class="recipe-card">
 
-                    <div class="recipe-meta">
-                        <span>Rating: {{ recipe.rating }}</span>
-                        <p><strong>Match Score:</strong> {{ recipe.similarity_score }}%</p>
+
+                    <!-- =====================================
+                         RECIPE IMAGE
+                    ====================================== -->
+
+                    <div class="recipe-image-wrapper">
+
+                        {% if recipe.img_src %}
+
+                            <img
+                                src="{{ url_for('static', filename=recipe.img_src) }}"
+                                alt="{{ recipe.recipe_name }}"
+                                class="recipe-image"
+                                loading="lazy"
+                            >
+
+                        {% else %}
+
+                            <img
+                                src="{{ url_for('static', filename='images/slider1.jpeg') }}"
+                                alt="{{ recipe.recipe_name }}"
+                                class="recipe-image"
+                                loading="lazy"
+                            >
+
+                        {% endif %}
+
                     </div>
 
-                    <p><strong>Prep Time:</strong> {{ recipe.prep_time }}</p>
-                    <p><strong>Cook Time:</strong> {{ recipe.cook_time }}</p>
-                    <p><strong>Total Time:</strong> {{ recipe.total_time }}</p>
-                    <p><strong>Servings:</strong> {{ recipe.servings }}</p>
-                    <p><strong>Cuisine:</strong> {{ recipe.cuisine_path }}</p>
 
-                    <details>
-                        <summary>View Ingredients</summary>
-                        <p>{{ recipe.ingredients }}</p>
-                    </details>
+                    <!-- =====================================
+                         RECIPE CONTENT
+                    ====================================== -->
 
-                    <details>
-                        <summary>View Directions</summary>
-                        <p>{{ recipe.directions }}</p>
-                    </details>
+                    <div class="recipe-content">
 
-                    {% if recipe.url %}
-                        <a class="recipe-link" href="{{ recipe.url }}" target="_blank">
-                            View Original Recipe
-                        </a>
-                        <a href="{{ recipe.youtube_search }}" target="_blank" class="youtube-btn">
-    Watch Cooking Video
-</a>
-{% if current_user.is_authenticated %}
-    <form method="POST" action="{{ url_for('main.add_favourite') }}">
-        <input type="hidden" name="recipe_id" value="{{ recipe.recipe_id }}">
-        <input type="hidden" name="recipe_name" value="{{ recipe.recipe_name }}">
-        <input type="hidden" name="searched_ingredients" value="{{ ingredients }}">
-        <input type="hidden" name="recipe_image" value="{{ recipe.img_src }}">
-        <input type="hidden" name="recipe_url" value="{{ recipe.url }}">
-        <input type="hidden" name="youtube_search" value="{{ recipe.youtube_search }}">
 
-        <button type="submit" class="favourite-btn">
-            Add to Favourite
-        </button>
-    </form>
-{% else %}
-    <p class="login-note">
-        <a href="{{ url_for('main.login') }}">Login</a> to save this recipe as favourite.
-    </p>
-{% endif %}
-                    {% endif %}
-                </div>
-            </div>
-        {% endfor %}
+                        <!-- Recipe Name -->
+
+                        {% if
+                            session.get("language", "en") == "my"
+                            and recipe.recipe_name_my
+                        %}
+
+                            <h2 class="recipe-title">
+                                {{ recipe.recipe_name_my }}
+                            </h2>
+
+                        {% else %}
+
+                            <h2 class="recipe-title">
+                                {{ recipe.recipe_name }}
+                            </h2>
+
+                        {% endif %}
+
+
+                        <!-- =================================
+                             MATCH SCORE
+                        ================================== -->
+
+                        <div class="recipe-score-box">
+
+                            <span class="score-label">
+                                {{ t.match_score }}
+                            </span>
+
+                            <strong class="score-value">
+                                {{ recipe.similarity_score }}%
+                            </strong>
+
+                        </div>
+
+
+                        <!-- =================================
+                             MISSING INGREDIENTS
+                        ================================== -->
+
+                        {% if recipe.missing_ingredients %}
+
+                            <div class="missing-ingredient-box">
+
+                                <h4>
+                                    {{ t.missing_ingredients }}
+                                </h4>
+
+                                <div class="missing-ingredient-list">
+
+                                    {% for ingredient in recipe.missing_ingredients %}
+
+                                        <span class="missing-ingredient-item">
+                                            {{ ingredient }}
+                                        </span>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- =================================
+                             INGREDIENT SUBSTITUTES
+                        ================================== -->
+
+                        {% if recipe.substitutes %}
+
+                            <div class="substitute-box">
+
+                                <h4>
+                                    {{ t.suggested_substitutes }}
+                                </h4>
+
+                                {% for item, substitutes in recipe.substitutes.items() %}
+
+                                    <div class="substitute-item">
+
+                                        <strong>
+                                            {{ item }}
+                                        </strong>
+
+                                        {% if substitutes %}
+
+                                            <span>
+                                                →
+                                                {{ substitutes | join(", ") }}
+                                            </span>
+
+                                        {% else %}
+
+                                            <span>
+                                                No substitute available
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- =================================
+                             INGREDIENTS
+                        ================================== -->
+
+                        <details class="recipe-details">
+
+                            <summary>
+                                {{ t.view_ingredients }}
+                            </summary>
+
+                            <div class="details-content">
+
+                                {% if
+                                    session.get("language", "en") == "my"
+                                    and recipe.ingredients_my
+                                %}
+
+                                    <p>
+                                        {{ recipe.ingredients_my }}
+                                    </p>
+
+                                {% else %}
+
+                                    <p>
+                                        {{ recipe.ingredients }}
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                        </details>
+
+
+                        <!-- =================================
+                             DIRECTIONS
+                        ================================== -->
+
+                        <details class="recipe-details">
+
+                            <summary>
+                                {{ t.view_directions }}
+                            </summary>
+
+                            <div class="details-content">
+
+                                {% if
+                                    session.get("language", "en") == "my"
+                                    and recipe.directions_my
+                                %}
+
+                                    <p>
+                                        {{ recipe.directions_my }}
+                                    </p>
+
+                                {% else %}
+
+                                    <p>
+                                        {{ recipe.directions }}
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                        </details>
+
+
+                        <!-- =================================
+                             ACTION BUTTONS
+                        ================================== -->
+
+                        <div class="recipe-actions">
+
+
+                            <!-- YouTube -->
+
+                            {% if recipe.youtube_search %}
+
+                                <a
+                                    href="{{ recipe.youtube_search }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="youtube-btn"
+                                >
+                                    {{ t.watch_video }}
+                                </a>
+
+                            {% endif %}
+
+
+                            <!-- Favourite -->
+
+                            {% if current_user.is_authenticated %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('main.add_favourite') }}"
+                                    class="favourite-form"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="recipe_id"
+                                        value="{{ recipe.recipe_id }}"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="recipe_name"
+                                        value="{{ recipe.recipe_name }}"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="searched_ingredients"
+                                        value="{{ ingredients }}"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="recipe_image"
+                                        value="{{ recipe.img_src }}"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="youtube_search"
+                                        value="{{ recipe.youtube_search }}"
+                                    >
+
+                                    <!--
+                                        The new dataset does not contain
+                                        an original recipe URL.
+                                    -->
+
+                                    <input
+                                        type="hidden"
+                                        name="recipe_url"
+                                        value=""
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="favourite-btn"
+                                    >
+                                        {{ t.add_to_favourite }}
+                                    </button>
+
+                                </form>
+
+
+                            {% else %}
+
+                                <p class="login-note">
+
+                                    <a
+                                        href="{{ url_for('main.login') }}"
+                                    >
+                                        {{ t.login }}
+                                    </a>
+
+                                    {{ t.login_to_save }}
+
+                                </p>
+
+                            {% endif %}
+
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+
     {% else %}
-        <p>No suitable recipes found.</p>
+
+        <!-- =================================================
+             NO RESULTS
+        ================================================== -->
+
+        <div class="no-results">
+
+            <div class="no-results-icon">
+                🍽️
+            </div>
+
+            <h2>
+                {{ t.no_recipes_found }}
+            </h2>
+
+            <p>
+                {{ t.try_again_message }}
+            </p>
+
+            <a
+                href="{{ url_for('main.home') }}"
+                class="back-link"
+            >
+                {{ t.search_again }}
+            </a>
+
+        </div>
+
     {% endif %}
+
 </section>
+
 
 {% endblock %}

@@ -2,49 +2,134 @@
 
 {% block content %}
 
+<!-- =========================================================
+     HERO SLIDER
+========================================================= -->
+
 <section class="csm-slider">
 
+    <!-- Slide 1 -->
     <div class="csm-slide csm-active">
+
         <div class="csm-slide-text">
-            <span class="csm-badge">{{ t.welcome_badge }}</span>
-            <h1>{{ t.slider_title_1 }}</h1>
-            <p>{{ t.slider_text_1 }}</p>
-            <a href="#search-form" class="csm-slide-btn">{{ t.start_searching }}</a>
+            <span class="csm-badge">
+                {{ t.welcome_badge }}
+            </span>
+
+            <h1>
+                {{ t.slider_title_1 }}
+            </h1>
+
+            <p>
+                {{ t.slider_text_1 }}
+            </p>
+
+            <a
+                href="#search-form"
+                class="csm-slide-btn"
+            >
+                {{ t.start_searching }}
+            </a>
         </div>
 
         <div class="csm-slide-image">
-            <img src="{{ url_for('static', filename='images/slider1.jpeg') }}" alt="Fresh ingredients">
+            <img
+                src="{{ url_for('static', filename='images/slider1.jpeg') }}"
+                alt="Fresh ingredients"
+            >
         </div>
+
     </div>
 
+
+    <!-- Slide 2 -->
     <div class="csm-slide">
+
         <div class="csm-slide-text">
-            <span class="csm-badge">{{ t.smart_recommendation }}</span>
-            <h1>{{ t.slider_title_2 }}</h1>
-            <p>{{ t.slider_text_2 }}</p>
-            <a href="#search-form" class="csm-slide-btn">{{ t.find_recipes }}</a>
+            <span class="csm-badge">
+                {{ t.smart_recommendation }}
+            </span>
+
+            <h1>
+                {{ t.slider_title_2 }}
+            </h1>
+
+            <p>
+                {{ t.slider_text_2 }}
+            </p>
+
+            <a
+                href="#search-form"
+                class="csm-slide-btn"
+            >
+                {{ t.find_recipes }}
+            </a>
         </div>
 
         <div class="csm-slide-image">
-            <img src="{{ url_for('static', filename='images/slider2.jpeg') }}" alt="Cooking recipe">
+            <img
+                src="{{ url_for('static', filename='images/slider2.jpeg') }}"
+                alt="Smart recipe recommendation"
+            >
         </div>
+
     </div>
 
+
+    <!-- Slide 3 -->
     <div class="csm-slide">
+
         <div class="csm-slide-text">
-            <span class="csm-badge">{{ t.easy_cooking }}</span>
-            <h1>{{ t.slider_title_3 }}</h1>
-            <p>{{ t.slider_text_3 }}</p>
-            <a href="#search-form" class="csm-slide-btn">{{ t.explore_recipes }}</a>
+            <span class="csm-badge">
+                {{ t.easy_cooking }}
+            </span>
+
+            <h1>
+                {{ t.slider_title_3 }}
+            </h1>
+
+            <p>
+                {{ t.slider_text_3 }}
+            </p>
+
+            <a
+                href="#search-form"
+                class="csm-slide-btn"
+            >
+                {{ t.explore_recipes }}
+            </a>
         </div>
 
         <div class="csm-slide-image">
-            <img src="{{ url_for('static', filename='images/slider3.jpeg') }}" alt="Prepared food">
+            <img
+                src="{{ url_for('static', filename='images/slider3.jpeg') }}"
+                alt="Cooking support"
+            >
         </div>
+
     </div>
 
-    <button class="csm-slider-btn csm-prev" type="button">&#10094;</button>
-    <button class="csm-slider-btn csm-next" type="button">&#10095;</button>
+
+    <!-- Slider controls -->
+
+    <button
+        class="csm-slider-btn csm-prev"
+        type="button"
+        aria-label="Previous slide"
+    >
+        &#10094;
+    </button>
+
+    <button
+        class="csm-slider-btn csm-next"
+        type="button"
+        aria-label="Next slide"
+    >
+        &#10095;
+    </button>
+
+
+    <!-- Slider dots -->
 
     <div class="csm-dots">
         <span class="csm-dot csm-dot-active"></span>
@@ -54,243 +139,551 @@
 
 </section>
 
-<section class="search-section" id="search-form">
+
+<!-- =========================================================
+     INGREDIENT SEARCH
+========================================================= -->
+
+<section
+    class="search-section"
+    id="search-form"
+>
+
     <div class="search-card">
 
         <div class="search-header">
-            <h1>{{ t.search_title }}</h1>
-            <p>{{ t.search_description }}</p>
+
+            <h1>
+                {{ t.search_title }}
+            </h1>
+
+            <p>
+                {{ t.search_description }}
+            </p>
+
         </div>
 
-        <form method="POST" action="{{ url_for('main.recommend') }}" class="recipe-search-form">
+
+        <form
+            method="POST"
+            action="{{ url_for('main.recommend') }}"
+            class="recipe-search-form"
+        >
+
+            <!-- =============================================
+                 AUTOCOMPLETE SUGGESTIONS
+            ============================================== -->
 
             <datalist id="ingredientSuggestions">
+
                 {% for ingredient in ingredient_suggestions %}
+
                     <option value="{{ ingredient }}">
+
                 {% endfor %}
+
             </datalist>
+
+
+            <!-- =============================================
+                 INGREDIENT CARDS
+            ============================================== -->
 
             <div class="ingredient-grid">
 
-                <div class="ingredient-box">
-                    <h3>{{ t.ingredient_1 }}</h3>
 
-                    <label>{{ t.ingredient_name }}</label>
-                    <input 
-                        type="text" 
-                        name="ingredient1" 
+                <!-- Ingredient 1 -->
+
+                <div class="ingredient-box">
+
+                    <div class="ingredient-number">
+                        1
+                    </div>
+
+                    <h3>
+                        {{ t.ingredient_1 }}
+                    </h3>
+
+
+                    <label for="ingredient1">
+                        {{ t.ingredient_name }}
+                    </label>
+
+                    <input
+                        id="ingredient1"
+                        type="text"
+                        name="ingredient1"
                         list="ingredientSuggestions"
                         placeholder="{{ t.example_chicken }}"
                         autocomplete="off"
                         required
                     >
 
-                    <label>{{ t.weight_quantity }}</label>
-                    <input 
-                        type="text" 
-                        name="weight1" 
+
+                    <label for="weight1">
+                        {{ t.weight_quantity }}
+                    </label>
+
+                    <input
+                        id="weight1"
+                        type="text"
+                        name="weight1"
                         placeholder="{{ t.example_weight_1 }}"
                     >
+
                 </div>
 
-                <div class="ingredient-box">
-                    <h3>{{ t.ingredient_2 }}</h3>
 
-                    <label>{{ t.ingredient_name }}</label>
-                    <input 
-                        type="text" 
-                        name="ingredient2" 
+                <!-- Ingredient 2 -->
+
+                <div class="ingredient-box">
+
+                    <div class="ingredient-number">
+                        2
+                    </div>
+
+                    <h3>
+                        {{ t.ingredient_2 }}
+                    </h3>
+
+
+                    <label for="ingredient2">
+                        {{ t.ingredient_name }}
+                    </label>
+
+                    <input
+                        id="ingredient2"
+                        type="text"
+                        name="ingredient2"
                         list="ingredientSuggestions"
                         placeholder="{{ t.example_potato }}"
                         autocomplete="off"
                     >
 
-                    <label>{{ t.weight_quantity }}</label>
-                    <input 
-                        type="text" 
-                        name="weight2" 
+
+                    <label for="weight2">
+                        {{ t.weight_quantity }}
+                    </label>
+
+                    <input
+                        id="weight2"
+                        type="text"
+                        name="weight2"
                         placeholder="{{ t.example_weight_2 }}"
                     >
+
                 </div>
 
-                <div class="ingredient-box">
-                    <h3>{{ t.ingredient_3 }}</h3>
 
-                    <label>{{ t.ingredient_name }}</label>
-                    <input 
-                        type="text" 
-                        name="ingredient3" 
+                <!-- Ingredient 3 -->
+
+                <div class="ingredient-box">
+
+                    <div class="ingredient-number">
+                        3
+                    </div>
+
+                    <h3>
+                        {{ t.ingredient_3 }}
+                    </h3>
+
+
+                    <label for="ingredient3">
+                        {{ t.ingredient_name }}
+                    </label>
+
+                    <input
+                        id="ingredient3"
+                        type="text"
+                        name="ingredient3"
                         list="ingredientSuggestions"
                         placeholder="{{ t.example_onion }}"
                         autocomplete="off"
                     >
 
-                    <label>{{ t.weight_quantity }}</label>
-                    <input 
-                        type="text" 
-                        name="weight3" 
+
+                    <label for="weight3">
+                        {{ t.weight_quantity }}
+                    </label>
+
+                    <input
+                        id="weight3"
+                        type="text"
+                        name="weight3"
                         placeholder="{{ t.example_weight_3 }}"
                     >
+
                 </div>
 
             </div>
 
-            <div class="filter-row">
 
-                <div class="filter-group">
-                    <label>{{ t.difficulty }}</label>
-                    <select name="difficulty">
-                        <option value="">{{ t.any_difficulty }}</option>
-                        <option value="Easy">{{ t.easy }}</option>
-                        <option value="Medium">{{ t.medium }}</option>
-                        <option value="Hard">{{ t.hard }}</option>
-                    </select>
-                </div>
+            <!-- =============================================
+                 SEARCH BUTTON
+            ============================================== -->
 
-                <div class="filter-group">
-                    <label>{{ t.maximum_cooking_time }}</label>
-                    <select name="max_time">
-                        <option value="">{{ t.any_time }}</option>
-                        <option value="15">{{ t.under_15 }}</option>
-                        <option value="30">{{ t.under_30 }}</option>
-                        <option value="45">{{ t.under_45 }}</option>
-                        <option value="60">{{ t.under_1_hour }}</option>
-                        <option value="90">{{ t.under_90 }}</option>
-                    </select>
-                </div>
+            <div class="search-button-wrapper">
+
+                <button
+                    type="submit"
+                    class="search-button"
+                >
+                    {{ t.find_recipes }}
+                </button>
 
             </div>
-
-            <button type="submit" class="search-button">
-                {{ t.find_recipes }}
-            </button>
 
         </form>
+
     </div>
+
 </section>
+
+
+<!-- =========================================================
+     PERSONALIZED RECOMMENDATIONS
+========================================================= -->
 
 <section class="history-recommend-section">
+
     <div class="history-recommend-header">
-        <h2>{{ t.recommended_for_you }}</h2>
-        <p>{{ t.recommended_for_you_text }}</p>
+
+        <h2>
+            {{ t.recommended_for_you }}
+        </h2>
+
+        <p>
+            {{ t.recommended_for_you_text }}
+        </p>
+
     </div>
 
+
     {% if current_user.is_authenticated %}
+
         {% if history_recommendations %}
+
             <div class="history-recommend-grid">
+
                 {% for recipe in history_recommendations %}
-                    <div class="history-recommend-card">
 
-                        {% if recipe.img_src %}
-                            {% if recipe.img_src.startswith('http') %}
-                                <img src="{{ recipe.img_src }}" alt="{{ recipe.recipe_name }}">
+                    <article class="history-recommend-card">
+
+                        <!-- =====================================
+                             RECIPE IMAGE
+                        ====================================== -->
+
+                        <div class="history-image-wrapper">
+
+                            {% if recipe.img_src %}
+
+                                <img
+                                    src="{{ url_for('static', filename=recipe.img_src) }}"
+                                    alt="{{ recipe.recipe_name }}"
+                                    class="history-recipe-image"
+                                    loading="lazy"
+                                >
+
                             {% else %}
-                                <img src="{{ url_for('static', filename=recipe.img_src) }}" alt="{{ recipe.recipe_name }}">
-                            {% endif %}
-                        {% endif %}
 
-                        <div class="history-recommend-content">
-                            {% if session.get("language", "en") == "my" and recipe.recipe_name_my %}
-                                <h3>{{ recipe.recipe_name_my }}</h3>
-                            {% else %}
-                                <h3>{{ recipe.recipe_name }}</h3>
-                            {% endif %}
+                                <img
+                                    src="{{ url_for('static', filename='images/slider1.jpeg') }}"
+                                    alt="{{ recipe.recipe_name }}"
+                                    class="history-recipe-image"
+                                    loading="lazy"
+                                >
 
-                            <p><strong>{{ t.match_score }}:</strong> {{ recipe.similarity_score }}%</p>
-                            <p><strong>{{ t.difficulty }}:</strong> {{ recipe.difficulty }}</p>
-                            <p><strong>{{ t.total_time }}:</strong> {{ recipe.total_time }}</p>
-
-                            {% if recipe.url %}
-                                <a href="{{ recipe.url }}" target="_blank">{{ t.view_recipe }}</a>
                             {% endif %}
 
-                            {% if recipe.youtube_search %}
-                                <a href="{{ recipe.youtube_search }}" target="_blank" class="youtube-mini-btn">
-                                    {{ t.watch_video }}
-                                </a>
-                            {% endif %}
                         </div>
 
-                    </div>
+
+                        <!-- =====================================
+                             CONTENT
+                        ====================================== -->
+
+                        <div class="history-recommend-content">
+
+                            <!-- Recipe name -->
+
+                            {% if
+                                session.get("language", "en") == "my"
+                                and recipe.recipe_name_my
+                            %}
+
+                                <h3>
+                                    {{ recipe.recipe_name_my }}
+                                </h3>
+
+                            {% else %}
+
+                                <h3>
+                                    {{ recipe.recipe_name }}
+                                </h3>
+
+                            {% endif %}
+
+
+                            <!-- Match score -->
+
+                            <p class="history-match-score">
+
+                                <strong>
+                                    {{ t.match_score }}:
+                                </strong>
+
+                                {{ recipe.similarity_score }}%
+
+                            </p>
+
+
+                            <!-- Action buttons -->
+
+                            <div class="history-recipe-actions">
+
+                                {% if recipe.youtube_search %}
+
+                                    <a
+                                        href="{{ recipe.youtube_search }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="youtube-mini-btn"
+                                    >
+                                        {{ t.watch_video }}
+                                    </a>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
                 {% endfor %}
+
             </div>
+
+
         {% else %}
+
             <div class="no-history-recommend">
-                <p>{{ t.save_favourite_first }}</p>
+
+                <p>
+                    {{ t.save_favourite_first }}
+                </p>
+
             </div>
+
         {% endif %}
+
+
     {% else %}
+
         <div class="no-history-recommend">
+
             <p>
-                <a href="{{ url_for('main.login') }}">{{ t.login }}</a>
+
+                <a href="{{ url_for('main.login') }}">
+                    {{ t.login }}
+                </a>
+
                 {{ t.login_to_see_recommendations }}
+
             </p>
+
         </div>
+
     {% endif %}
+
 </section>
 
+
+<!-- =========================================================
+     SLIDER JAVASCRIPT
+========================================================= -->
+
 <script>
-    let currentCookSlide = 0;
 
-    const cookSlides = document.querySelectorAll(".csm-slide");
-    const cookDots = document.querySelectorAll(".csm-dot");
-    const cookNextBtn = document.querySelector(".csm-next");
-    const cookPrevBtn = document.querySelector(".csm-prev");
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
 
-    function showCookSlide(index) {
-        cookSlides.forEach(function(slide) {
-            slide.classList.remove("csm-active");
-        });
+        let currentCookSlide = 0;
 
-        cookDots.forEach(function(dot) {
-            dot.classList.remove("csm-dot-active");
-        });
+        const cookSlides =
+            document.querySelectorAll(
+                ".csm-slide"
+            );
 
-        cookSlides[index].classList.add("csm-active");
+        const cookDots =
+            document.querySelectorAll(
+                ".csm-dot"
+            );
 
-        if (cookDots[index]) {
-            cookDots[index].classList.add("csm-dot-active");
-        }
-    }
+        const cookNextBtn =
+            document.querySelector(
+                ".csm-next"
+            );
 
-    function nextCookSlide() {
-        currentCookSlide++;
+        const cookPrevBtn =
+            document.querySelector(
+                ".csm-prev"
+            );
 
-        if (currentCookSlide >= cookSlides.length) {
-            currentCookSlide = 0;
-        }
 
-        showCookSlide(currentCookSlide);
-    }
-
-    function previousCookSlide() {
-        currentCookSlide--;
-
-        if (currentCookSlide < 0) {
-            currentCookSlide = cookSlides.length - 1;
+        if (
+            cookSlides.length === 0
+        ) {
+            return;
         }
 
-        showCookSlide(currentCookSlide);
-    }
 
-    if (cookNextBtn) {
-        cookNextBtn.addEventListener("click", nextCookSlide);
-    }
+        function showCookSlide(
+            index
+        ) {
 
-    if (cookPrevBtn) {
-        cookPrevBtn.addEventListener("click", previousCookSlide);
-    }
+            cookSlides.forEach(
+                function (slide) {
 
-    cookDots.forEach(function(dot, index) {
-        dot.addEventListener("click", function() {
-            currentCookSlide = index;
-            showCookSlide(currentCookSlide);
-        });
-    });
+                    slide.classList.remove(
+                        "csm-active"
+                    );
 
-    if (cookSlides.length > 0) {
-        setInterval(nextCookSlide, 3000);
+                }
+            );
+
+
+            cookDots.forEach(
+                function (dot) {
+
+                    dot.classList.remove(
+                        "csm-dot-active"
+                    );
+
+                }
+            );
+
+
+            cookSlides[
+                index
+            ].classList.add(
+                "csm-active"
+            );
+
+
+            if (
+                cookDots[index]
+            ) {
+
+                cookDots[
+                    index
+                ].classList.add(
+                    "csm-dot-active"
+                );
+
+            }
+
+        }
+
+
+        function nextCookSlide() {
+
+            currentCookSlide++;
+
+            if (
+                currentCookSlide
+                >=
+                cookSlides.length
+            ) {
+
+                currentCookSlide = 0;
+
+            }
+
+            showCookSlide(
+                currentCookSlide
+            );
+
+        }
+
+
+        function previousCookSlide() {
+
+            currentCookSlide--;
+
+            if (
+                currentCookSlide < 0
+            ) {
+
+                currentCookSlide =
+                    cookSlides.length - 1;
+
+            }
+
+            showCookSlide(
+                currentCookSlide
+            );
+
+        }
+
+
+        if (
+            cookNextBtn
+        ) {
+
+            cookNextBtn.addEventListener(
+                "click",
+                nextCookSlide
+            );
+
+        }
+
+
+        if (
+            cookPrevBtn
+        ) {
+
+            cookPrevBtn.addEventListener(
+                "click",
+                previousCookSlide
+            );
+
+        }
+
+
+        cookDots.forEach(
+            function (
+                dot,
+                index
+            ) {
+
+                dot.addEventListener(
+                    "click",
+                    function () {
+
+                        currentCookSlide =
+                            index;
+
+                        showCookSlide(
+                            currentCookSlide
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+
+        setInterval(
+            nextCookSlide,
+            5000
+        );
+
     }
+);
+
 </script>
 
 {% endblock %}
