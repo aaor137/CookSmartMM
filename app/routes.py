@@ -10,7 +10,8 @@ from flask import (
     redirect,
     session,
     url_for,
-    flash
+    flash,
+    jsonify
 )
 
 from flask_login import (
@@ -50,6 +51,7 @@ recommender = RecipeRecommender(
 # =========================================================
 
 def get_text():
+
     language = session.get(
         "language",
         "en"
@@ -62,91 +64,264 @@ def get_text():
 
 
 # =========================================================
-# INGREDIENT AUTOCOMPLETE
+# INGREDIENT WORDS TO REMOVE FROM AUTOCOMPLETE
 # =========================================================
 
-def clean_ingredient_for_suggestion(text):
-    """
-    Remove quantities and unnecessary words from
-    ingredients before showing autocomplete suggestions.
-    """
+AUTOCOMPLETE_NOISE_WORDS = {
 
-    text = str(text).lower().strip()
+    # Measurements
+    "cup",
+    "cups",
+    "tablespoon",
+    "tablespoons",
+    "teaspoon",
+    "teaspoons",
+    "tbsp",
+    "tsp",
 
-    # Remove numbers
-    text = re.sub(
-        r"\d+([./]\d+)?",
+    "pound",
+    "pounds",
+    "lb",
+    "lbs",
+
+    "ounce",
+    "ounces",
+    "oz",
+
+    "gram",
+    "grams",
+    "kg",
+    "ml",
+    "liter",
+    "liters",
+
+    # Packaging
+    "package",
+    "packages",
+    "packet",
+    "packets",
+    "can",
+    "cans",
+    "jar",
+    "jars",
+
+    # Approximation
+    "about",
+    "approximately",
+
+    # Size
+    "large",
+    "small",
+    "medium",
+
+    # Preparation
+    "chopped",
+    "sliced",
+    "diced",
+    "minced",
+    "crushed",
+    "peeled",
+    "seeded",
+    "rinsed",
+    "drained",
+    "halved",
+    "quartered",
+    "cut",
+    "divided",
+    "grated",
+    "shredded",
+
+    "finely",
+    "thinly",
+    "roughly",
+
+    # Other unnecessary words
+    "optional",
+    "taste",
+    "needed",
+    "desired"
+}
+
+
+# =========================================================
+# CLEAN ONE INGREDIENT FOR AUTOCOMPLETE
+# =========================================================
+
+def clean_ingredient_for_suggestion(
+    ingredient
+):
+
+    if pd.isna(ingredient):
+        return ""
+
+    ingredient = str(
+        ingredient
+    ).lower().strip()
+
+    if not ingredient:
+        return ""
+
+    # -----------------------------------------------------
+    # Remove fractions such as:
+    # 1/2
+    # 2 1/2
+    # -----------------------------------------------------
+
+    ingredient = re.sub(
+        r"\b\d+\s+\d+/\d+\b",
         " ",
-        text
+        ingredient
     )
 
+    ingredient = re.sub(
+        r"\b\d+/\d+\b",
+        " ",
+        ingredient
+    )
+
+    # -----------------------------------------------------
+    # Remove normal numbers
+    # -----------------------------------------------------
+
+    ingredient = re.sub(
+        r"\b\d+(?:\.\d+)?\b",
+        " ",
+        ingredient
+    )
+
+    # -----------------------------------------------------
     # Remove punctuation
-    text = re.sub(
-        r"[^a-zA-Z\s]",
+    # Keep hyphen because some food names use it
+    # -----------------------------------------------------
+
+    ingredient = re.sub(
+        r"[^a-zA-Z\s-]",
         " ",
-        text
+        ingredient
     )
 
-    text = re.sub(
+    ingredient = re.sub(
         r"\s+",
         " ",
-        text
+        ingredient
     ).strip()
 
-    unwanted_words = {
-        "cup",
-        "cups",
-        "tablespoon",
-        "tablespoons",
-        "teaspoon",
-        "teaspoons",
-        "tbsp",
-        "tsp",
-        "pound",
-        "pounds",
-        "ounce",
-        "ounces",
-        "oz",
-        "gram",
-        "grams",
-        "kg",
-        "ml",
-        "liter",
-        "liters",
-        "chopped",
-        "sliced",
-        "diced",
-        "minced",
-        "fresh",
-        "ground",
-        "large",
-        "small",
-        "medium",
-        "finely",
-        "thinly",
-        "roughly",
-        "divided",
-        "optional",
-        "taste"
-    }
+    # -----------------------------------------------------
+    # Remove unwanted words
+    # -----------------------------------------------------
 
-    words = [
-        word
-        for word in text.split()
-        if word not in unwanted_words
-        and len(word) > 1
+    cleaned_words = []
+
+    for word in ingredient.split():
+
+        if (
+            word not in AUTOCOMPLETE_NOISE_WORDS
+            and len(word) > 1
+        ):
+
+            cleaned_words.append(
+                word
+            )
+
+    ingredient = " ".join(
+        cleaned_words
+    ).strip()
+
+    # -----------------------------------------------------
+    # Remove some trailing preparation expressions
+    # -----------------------------------------------------
+
+    ingredient = re.sub(
+        r"\s+to\s+serve$",
+        "",
+        ingredient
+    )
+
+    ingredient = re.sub(
+        r"\s+for\s+serving$",
+        "",
+        ingredient
+    )
+
+    ingredient = ingredient.strip()
+
+    return ingredient
+
+
+# =========================================================
+# PARSE INGREDIENT FIELD
+# =========================================================
+
+def parse_dataset_ingredients(
+    value
+):
+    """
+    The dataset may contain Ingredients in formats such as:
+
+    ['chicken breast', 'onion', 'garlic']
+
+    or:
+
+    chicken breast, onion, garlic
+    """
+
+    if pd.isna(value):
+        return []
+
+    value = str(
+        value
+    ).strip()
+
+    if not value:
+        return []
+
+    # -----------------------------------------------------
+    # First try Python-style list
+    # -----------------------------------------------------
+
+    try:
+
+        parsed = ast.literal_eval(
+            value
+        )
+
+        if isinstance(
+            parsed,
+            list
+        ):
+
+            return [
+                str(item)
+                for item in parsed
+                if str(item).strip()
+            ]
+
+    except (
+        ValueError,
+        SyntaxError
+    ):
+
+        pass
+
+    # -----------------------------------------------------
+    # Fall back to comma / semicolon separation
+    # -----------------------------------------------------
+
+    return [
+        item.strip()
+        for item in re.split(
+            r"[,;|]",
+            value
+        )
+        if item.strip()
     ]
 
-    return " ".join(words)
 
+# =========================================================
+# LOAD INGREDIENT VOCABULARY
+# =========================================================
 
 def load_ingredient_list():
-    """
-    Read ingredients from the NEW recipe.csv dataset.
-
-    New dataset column:
-    Cleaned_Ingredients
-    """
 
     df = pd.read_csv(
         "data/recipe.csv"
@@ -154,55 +329,46 @@ def load_ingredient_list():
 
     suggestions = set()
 
-    if "Cleaned_Ingredients" not in df.columns:
+    # -----------------------------------------------------
+    # Prefer original Ingredients column.
+    #
+    # This preserves ingredient boundaries better than
+    # Cleaned_Ingredients.
+    # -----------------------------------------------------
+
+    if "Ingredients" in df.columns:
+
+        ingredient_column = (
+            "Ingredients"
+        )
+
+    elif "Cleaned_Ingredients" in df.columns:
+
+        ingredient_column = (
+            "Cleaned_Ingredients"
+        )
+
+    else:
+
         print(
-            "WARNING: Cleaned_Ingredients column not found."
+            "WARNING: No ingredient column found."
         )
 
         return []
 
+    # -----------------------------------------------------
+    # Process every recipe
+    # -----------------------------------------------------
+
     for value in df[
-        "Cleaned_Ingredients"
+        ingredient_column
     ].dropna():
 
-        value = str(value).strip()
-
-        # ---------------------------------------------
-        # Try reading Python-style list
-        #
-        # Example:
-        # ['egg', 'onion', 'garlic']
-        # ---------------------------------------------
-
-        try:
-            parsed = ast.literal_eval(
+        ingredient_items = (
+            parse_dataset_ingredients(
                 value
             )
-
-            if isinstance(
-                parsed,
-                list
-            ):
-
-                ingredient_items = parsed
-
-            else:
-                ingredient_items = [
-                    value
-                ]
-
-        except (
-            ValueError,
-            SyntaxError
-        ):
-
-            ingredient_items = (
-                value.split(",")
-            )
-
-        # ---------------------------------------------
-        # Build suggestion list
-        # ---------------------------------------------
+        )
 
         for ingredient in ingredient_items:
 
@@ -212,13 +378,88 @@ def load_ingredient_list():
                 )
             )
 
-            if cleaned:
+            if not cleaned:
+                continue
+
+            word_count = len(
+                cleaned.split()
+            )
+
+            # -------------------------------------------------
+            # Keep useful ingredient phrases.
+            #
+            # Examples:
+            # chicken
+            # chicken breast
+            # boneless chicken breast
+            # coconut milk
+            # rice noodles
+            #
+            # Reject very long descriptions.
+            # -------------------------------------------------
+
+            if (
+                1
+                <= word_count
+                <= 5
+            ):
+
                 suggestions.add(
                     cleaned
                 )
 
+            # -------------------------------------------------
+            # Also extract useful shorter phrases when possible.
+            #
+            # Example:
+            #
+            # skinless boneless chicken breast
+            #
+            # also contributes:
+            # chicken breast
+            # -------------------------------------------------
+
+            words = cleaned.split()
+
+            if len(words) >= 2:
+
+                # Last two words
+                last_two = " ".join(
+                    words[-2:]
+                )
+
+                if len(
+                    last_two.split()
+                ) <= 2:
+
+                    suggestions.add(
+                        last_two
+                    )
+
+            if len(words) >= 3:
+
+                # Last three words
+                last_three = " ".join(
+                    words[-3:]
+                )
+
+                if len(
+                    last_three.split()
+                ) <= 3:
+
+                    suggestions.add(
+                        last_three
+                    )
+
+    # -----------------------------------------------------
+    # Final cleanup
+    # -----------------------------------------------------
+
     ingredient_list = sorted(
-        suggestions
+        item
+        for item in suggestions
+        if item
+        and len(item) >= 2
     )
 
     print(
@@ -229,7 +470,179 @@ def load_ingredient_list():
     return ingredient_list
 
 
-INGREDIENT_LIST = load_ingredient_list()
+# =========================================================
+# LOAD ONCE WHEN FLASK STARTS
+# =========================================================
+
+INGREDIENT_LIST = (
+    load_ingredient_list()
+)
+
+
+# =========================================================
+# INGREDIENT AUTOCOMPLETE API
+# =========================================================
+
+@main.route(
+    "/ingredient-suggestions"
+)
+def ingredient_suggestions():
+
+    query = request.args.get(
+        "q",
+        ""
+    ).strip().lower()
+
+    # -----------------------------------------------------
+    # Require at least two characters
+    # -----------------------------------------------------
+
+    if len(query) < 2:
+
+        return jsonify([])
+
+    exact_matches = []
+    starts_with_matches = []
+    word_matches = []
+    contains_matches = []
+
+    # -----------------------------------------------------
+    # SEARCH DATABASE INGREDIENT VOCABULARY
+    # -----------------------------------------------------
+
+    for ingredient in INGREDIENT_LIST:
+
+        ingredient_lower = (
+            ingredient
+            .lower()
+            .strip()
+        )
+
+        # -------------------------------------------------
+        # 1. Exact match
+        #
+        # chicken
+        # -------------------------------------------------
+
+        if ingredient_lower == query:
+
+            exact_matches.append(
+                ingredient
+            )
+
+            continue
+
+        # -------------------------------------------------
+        # 2. Starts with typed letters
+        #
+        # chi:
+        # chicken
+        # chicken breast
+        # chicken thighs
+        # -------------------------------------------------
+
+        if ingredient_lower.startswith(
+            query
+        ):
+
+            starts_with_matches.append(
+                ingredient
+            )
+
+            continue
+
+        # -------------------------------------------------
+        # 3. Any ingredient word starts with query
+        #
+        # chi:
+        # boneless chicken breast
+        # -------------------------------------------------
+
+        words = (
+            ingredient_lower
+            .split()
+        )
+
+        if any(
+            word.startswith(query)
+            for word in words
+        ):
+
+            word_matches.append(
+                ingredient
+            )
+
+            continue
+
+        # -------------------------------------------------
+        # 4. Partial match
+        # -------------------------------------------------
+
+        if query in ingredient_lower:
+
+            contains_matches.append(
+                ingredient
+            )
+
+    # -----------------------------------------------------
+    # SORT BEST MATCHES
+    # -----------------------------------------------------
+
+    starts_with_matches.sort(
+        key=lambda item: (
+            len(item.split()),
+            len(item),
+            item
+        )
+    )
+
+    word_matches.sort(
+        key=lambda item: (
+            len(item.split()),
+            len(item),
+            item
+        )
+    )
+
+    contains_matches.sort(
+        key=lambda item: (
+            len(item.split()),
+            len(item),
+            item
+        )
+    )
+
+    # -----------------------------------------------------
+    # COMBINE RESULTS
+    # -----------------------------------------------------
+
+    results = (
+        exact_matches
+        +
+        starts_with_matches
+        +
+        word_matches
+        +
+        contains_matches
+    )
+
+    # -----------------------------------------------------
+    # REMOVE DUPLICATES WHILE KEEPING ORDER
+    # -----------------------------------------------------
+
+    results = list(
+        dict.fromkeys(
+            results
+        )
+    )
+
+    # -----------------------------------------------------
+    # SHOW BEST 15
+    # -----------------------------------------------------
+
+    return jsonify(
+        results[:15]
+    )
 
 
 # =========================================================
@@ -264,8 +677,17 @@ def home():
 
     return render_template(
         "index.html",
-        ingredient_suggestions=INGREDIENT_LIST,
-        history_recommendations=history_recommendations,
+
+        # Keeping this temporarily in case
+        # other frontend code still uses it.
+        ingredient_suggestions=(
+            INGREDIENT_LIST
+        ),
+
+        history_recommendations=(
+            history_recommendations
+        ),
+
         t=get_text()
     )
 
@@ -280,92 +702,89 @@ def home():
 )
 def recommend():
 
-    # -----------------------------------------------------
-    # Ingredient 1
-    # -----------------------------------------------------
-
-    ingredient1 = request.form.get(
-        "ingredient1",
-        ""
-    ).strip().lower()
-
-    # -----------------------------------------------------
-    # Ingredient 2
-    # -----------------------------------------------------
-
-    ingredient2 = request.form.get(
-        "ingredient2",
-        ""
-    ).strip().lower()
-
-    # -----------------------------------------------------
-    # Ingredient 3
-    # -----------------------------------------------------
-
-    ingredient3 = request.form.get(
-        "ingredient3",
-        ""
-    ).strip().lower()
-
-    # -----------------------------------------------------
-    # Quantities
-    # -----------------------------------------------------
-
-    weight1 = request.form.get(
-        "weight1",
-        ""
-    ).strip()
-
-    weight2 = request.form.get(
-        "weight2",
-        ""
-    ).strip()
-
-    weight3 = request.form.get(
-        "weight3",
-        ""
-    ).strip()
-
-    # -----------------------------------------------------
-    # Old filters
-    #
-    # New dataset does not contain cooking time or
-    # difficulty, but we keep these variables temporarily
-    # so the current HTML form does not break.
-    # -----------------------------------------------------
-
-    difficulty = request.form.get(
-        "difficulty",
-        ""
+    ingredient1 = (
+        request.form.get(
+            "ingredient1",
+            ""
+        )
+        .strip()
+        .lower()
     )
 
-    max_time = request.form.get(
-        "max_time",
-        ""
+    ingredient2 = (
+        request.form.get(
+            "ingredient2",
+            ""
+        )
+        .strip()
+        .lower()
+    )
+
+    ingredient3 = (
+        request.form.get(
+            "ingredient3",
+            ""
+        )
+        .strip()
+        .lower()
     )
 
     # -----------------------------------------------------
-    # Build ingredient list
+    # QUANTITY
+    # -----------------------------------------------------
+
+    weight1 = (
+        request.form.get(
+            "weight1",
+            ""
+        )
+        .strip()
+    )
+
+    weight2 = (
+        request.form.get(
+            "weight2",
+            ""
+        )
+        .strip()
+    )
+
+    weight3 = (
+        request.form.get(
+            "weight3",
+            ""
+        )
+        .strip()
+    )
+
+    # -----------------------------------------------------
+    # BUILD USER INGREDIENT LIST
     # -----------------------------------------------------
 
     user_ingredients = []
 
     if ingredient1:
+
         user_ingredients.append(
             ingredient1
         )
 
     if ingredient2:
+
         user_ingredients.append(
             ingredient2
         )
 
     if ingredient3:
+
         user_ingredients.append(
             ingredient3
         )
 
-    # No ingredients entered
+    # -----------------------------------------------------
+    # VALIDATION
+    # -----------------------------------------------------
+
     if not user_ingredients:
 
         flash(
@@ -379,10 +798,9 @@ def recommend():
         )
 
     # -----------------------------------------------------
-    # Quantity text
+    # QUANTITY TEXT
     #
-    # Recommendation.py currently accepts it for
-    # compatibility but does not use it for TF-IDF.
+    # Kept because your form still contains quantities.
     # -----------------------------------------------------
 
     quantity_text = " ".join(
@@ -394,33 +812,41 @@ def recommend():
     ).strip()
 
     # -----------------------------------------------------
-    # Generate recommendations
+    # RECOMMEND
     # -----------------------------------------------------
 
     recommendations = (
         recommender.recommend(
-            user_ingredients=user_ingredients,
-            quantity_text=quantity_text,
-            max_time=max_time,
-            difficulty=difficulty,
+            user_ingredients=(
+                user_ingredients
+            ),
+            quantity_text=(
+                quantity_text
+            ),
             top_n=5
         )
     )
 
-    searched_ingredients = ", ".join(
-        user_ingredients
+    searched_ingredients = (
+        ", ".join(
+            user_ingredients
+        )
     )
 
     return render_template(
         "results.html",
-        ingredients=searched_ingredients,
-        recommendations=recommendations,
+        ingredients=(
+            searched_ingredients
+        ),
+        recommendations=(
+            recommendations
+        ),
         t=get_text()
     )
 
 
 # =========================================================
-# ADD RECIPE TO FAVOURITES
+# ADD TO FAVOURITES
 # =========================================================
 
 @main.route(
@@ -434,35 +860,44 @@ def add_favourite():
         "recipe_id"
     )
 
-    recipe_name = request.form.get(
-        "recipe_name",
-        ""
-    ).strip()
-
-    searched_ingredients = request.form.get(
-        "searched_ingredients",
-        ""
+    recipe_name = (
+        request.form.get(
+            "recipe_name",
+            ""
+        )
+        .strip()
     )
 
-    recipe_image = request.form.get(
-        "recipe_image",
-        ""
+    searched_ingredients = (
+        request.form.get(
+            "searched_ingredients",
+            ""
+        )
     )
 
-    youtube_search = request.form.get(
-        "youtube_search",
-        ""
+    recipe_image = (
+        request.form.get(
+            "recipe_image",
+            ""
+        )
     )
 
-    # New dataset does not provide
-    # an original recipe webpage URL.
-    recipe_url = request.form.get(
-        "recipe_url",
-        ""
+    youtube_search = (
+        request.form.get(
+            "youtube_search",
+            ""
+        )
+    )
+
+    recipe_url = (
+        request.form.get(
+            "recipe_url",
+            ""
+        )
     )
 
     # -----------------------------------------------------
-    # Validate recipe name
+    # VALIDATION
     # -----------------------------------------------------
 
     if not recipe_name:
@@ -478,14 +913,18 @@ def add_favourite():
         )
 
     # -----------------------------------------------------
-    # Prevent duplicate favourite
+    # PREVENT DUPLICATE
     # -----------------------------------------------------
 
     existing_favourite = (
         UserHistory.query
         .filter_by(
-            user_id=current_user.id,
-            recipe_name=recipe_name
+            user_id=(
+                current_user.id
+            ),
+            recipe_name=(
+                recipe_name
+            )
         )
         .first()
     )
@@ -503,17 +942,21 @@ def add_favourite():
         )
 
     # -----------------------------------------------------
-    # Save favourite
+    # SAVE
     # -----------------------------------------------------
 
     favourite = UserHistory(
         user_id=current_user.id,
         recipe_id=recipe_id,
         recipe_name=recipe_name,
-        searched_ingredients=searched_ingredients,
+        searched_ingredients=(
+            searched_ingredients
+        ),
         recipe_image=recipe_image,
         recipe_url=recipe_url,
-        youtube_search=youtube_search
+        youtube_search=(
+            youtube_search
+        )
     )
 
     db.session.add(
@@ -546,7 +989,6 @@ def add_favourite():
 )
 def register():
 
-    # Already logged in
     if current_user.is_authenticated:
 
         return redirect(
@@ -557,24 +999,29 @@ def register():
 
     if request.method == "POST":
 
-        username = request.form.get(
-            "username",
-            ""
-        ).strip()
-
-        email = request.form.get(
-            "email",
-            ""
-        ).strip().lower()
-
-        password = request.form.get(
-            "password",
-            ""
+        username = (
+            request.form.get(
+                "username",
+                ""
+            )
+            .strip()
         )
 
-        # -------------------------------------------------
-        # Basic validation
-        # -------------------------------------------------
+        email = (
+            request.form.get(
+                "email",
+                ""
+            )
+            .strip()
+            .lower()
+        )
+
+        password = (
+            request.form.get(
+                "password",
+                ""
+            )
+        )
 
         if (
             not username
@@ -593,10 +1040,6 @@ def register():
                     "main.register"
                 )
             )
-
-        # -------------------------------------------------
-        # Check existing email
-        # -------------------------------------------------
 
         existing_user = (
             User.query
@@ -618,10 +1061,6 @@ def register():
                     "main.login"
                 )
             )
-
-        # -------------------------------------------------
-        # Create account
-        # -------------------------------------------------
 
         new_user = User(
             username=username,
@@ -667,7 +1106,6 @@ def register():
 )
 def login():
 
-    # Already logged in
     if current_user.is_authenticated:
 
         return redirect(
@@ -678,14 +1116,20 @@ def login():
 
     if request.method == "POST":
 
-        email = request.form.get(
-            "email",
-            ""
-        ).strip().lower()
+        email = (
+            request.form.get(
+                "email",
+                ""
+            )
+            .strip()
+            .lower()
+        )
 
-        password = request.form.get(
-            "password",
-            ""
+        password = (
+            request.form.get(
+                "password",
+                ""
+            )
         )
 
         user = (
@@ -758,7 +1202,7 @@ def logout():
 
 
 # =========================================================
-# FAVOURITE HISTORY
+# HISTORY
 # =========================================================
 
 @main.route(

@@ -2,6 +2,7 @@
 
 {% block content %}
 
+
 <!-- =========================================================
      HERO SLIDER
 ========================================================= -->
@@ -12,6 +13,7 @@
     <div class="csm-slide csm-active">
 
         <div class="csm-slide-text">
+
             <span class="csm-badge">
                 {{ t.welcome_badge }}
             </span>
@@ -30,13 +32,17 @@
             >
                 {{ t.start_searching }}
             </a>
+
         </div>
 
+
         <div class="csm-slide-image">
+
             <img
                 src="{{ url_for('static', filename='images/slider1.jpeg') }}"
                 alt="Fresh ingredients"
             >
+
         </div>
 
     </div>
@@ -46,6 +52,7 @@
     <div class="csm-slide">
 
         <div class="csm-slide-text">
+
             <span class="csm-badge">
                 {{ t.smart_recommendation }}
             </span>
@@ -64,13 +71,17 @@
             >
                 {{ t.find_recipes }}
             </a>
+
         </div>
 
+
         <div class="csm-slide-image">
+
             <img
                 src="{{ url_for('static', filename='images/slider2.jpeg') }}"
                 alt="Smart recipe recommendation"
             >
+
         </div>
 
     </div>
@@ -80,6 +91,7 @@
     <div class="csm-slide">
 
         <div class="csm-slide-text">
+
             <span class="csm-badge">
                 {{ t.easy_cooking }}
             </span>
@@ -98,19 +110,23 @@
             >
                 {{ t.explore_recipes }}
             </a>
+
         </div>
 
+
         <div class="csm-slide-image">
+
             <img
                 src="{{ url_for('static', filename='images/slider3.jpeg') }}"
                 alt="Cooking support"
             >
+
         </div>
 
     </div>
 
 
-    <!-- Slider controls -->
+    <!-- Slider Buttons -->
 
     <button
         class="csm-slider-btn csm-prev"
@@ -119,6 +135,7 @@
     >
         &#10094;
     </button>
+
 
     <button
         class="csm-slider-btn csm-next"
@@ -129,15 +146,18 @@
     </button>
 
 
-    <!-- Slider dots -->
+    <!-- Slider Dots -->
 
     <div class="csm-dots">
+
         <span class="csm-dot csm-dot-active"></span>
         <span class="csm-dot"></span>
         <span class="csm-dot"></span>
+
     </div>
 
 </section>
+
 
 
 <!-- =========================================================
@@ -151,7 +171,14 @@
 
     <div class="search-card">
 
+
+        <!-- Search Header -->
+
         <div class="search-header">
+
+            <span class="search-eyebrow">
+                Smart Ingredient Search
+            </span>
 
             <h1>
                 {{ t.search_title }}
@@ -164,171 +191,340 @@
         </div>
 
 
+
+        <!-- Search Form -->
+
         <form
             method="POST"
             action="{{ url_for('main.recommend') }}"
             class="recipe-search-form"
         >
 
-            <!-- =============================================
-                 AUTOCOMPLETE SUGGESTIONS
-            ============================================== -->
-
-            <datalist id="ingredientSuggestions">
-
-                {% for ingredient in ingredient_suggestions %}
-
-                    <option value="{{ ingredient }}">
-
-                {% endfor %}
-
-            </datalist>
-
-
-            <!-- =============================================
-                 INGREDIENT CARDS
-            ============================================== -->
 
             <div class="ingredient-grid">
 
 
-                <!-- Ingredient 1 -->
+                <!-- =================================================
+                     INGREDIENT 1
+                ================================================== -->
 
                 <div class="ingredient-box">
 
-                    <div class="ingredient-number">
-                        1
+                    <div class="ingredient-card-header">
+
+                        <div class="ingredient-number">
+                            01
+                        </div>
+
+                        <div>
+
+                            <span class="ingredient-small-label">
+                                Main Ingredient
+                            </span>
+
+                            <h3>
+                                {{ t.ingredient_1 }}
+                            </h3>
+
+                        </div>
+
                     </div>
 
-                    <h3>
-                        {{ t.ingredient_1 }}
-                    </h3>
+
+                    <!-- Ingredient Name -->
+
+                    <div class="input-group">
+
+                        <label for="ingredient1">
+                            {{ t.ingredient_name }}
+                        </label>
 
 
-                    <label for="ingredient1">
-                        {{ t.ingredient_name }}
-                    </label>
+                        <div class="ingredient-input-wrapper">
 
-                    <input
-                        id="ingredient1"
-                        type="text"
-                        name="ingredient1"
-                        list="ingredientSuggestions"
-                        placeholder="{{ t.example_chicken }}"
-                        autocomplete="off"
-                        required
-                    >
+                            <div class="input-control">
+
+                                <span class="input-icon">
+                                    🍗
+                                </span>
+
+                                <input
+                                    id="ingredient1"
+                                    type="text"
+                                    name="ingredient1"
+                                    placeholder="{{ t.example_chicken }}"
+                                    autocomplete="off"
+                                    required
+                                >
+
+                            </div>
 
 
-                    <label for="weight1">
-                        {{ t.weight_quantity }}
-                    </label>
+                            <div
+                                id="suggestions1"
+                                class="ingredient-suggestions"
+                            ></div>
 
-                    <input
-                        id="weight1"
-                        type="text"
-                        name="weight1"
-                        placeholder="{{ t.example_weight_1 }}"
-                    >
+                        </div>
+
+                    </div>
+
+
+                    <!-- Weight -->
+
+                    <div class="input-group">
+
+                        <label for="weight1">
+                            {{ t.weight_quantity }}
+                        </label>
+
+
+                        <div class="input-control">
+
+                            <span class="input-icon">
+                                ⚖️
+                            </span>
+
+                            <input
+                                id="weight1"
+                                type="text"
+                                name="weight1"
+                                placeholder="{{ t.example_weight_1 }}"
+                            >
+
+                        </div>
+
+                    </div>
 
                 </div>
 
 
-                <!-- Ingredient 2 -->
+
+                <!-- =================================================
+                     INGREDIENT 2
+                ================================================== -->
 
                 <div class="ingredient-box">
 
-                    <div class="ingredient-number">
-                        2
+                    <div class="ingredient-card-header">
+
+                        <div class="ingredient-number">
+                            02
+                        </div>
+
+                        <div>
+
+                            <span class="ingredient-small-label">
+                                Additional Ingredient
+                            </span>
+
+                            <h3>
+                                {{ t.ingredient_2 }}
+                            </h3>
+
+                        </div>
+
                     </div>
 
-                    <h3>
-                        {{ t.ingredient_2 }}
-                    </h3>
+
+                    <!-- Ingredient Name -->
+
+                    <div class="input-group">
+
+                        <label for="ingredient2">
+                            {{ t.ingredient_name }}
+                        </label>
 
 
-                    <label for="ingredient2">
-                        {{ t.ingredient_name }}
-                    </label>
+                        <div class="ingredient-input-wrapper">
 
-                    <input
-                        id="ingredient2"
-                        type="text"
-                        name="ingredient2"
-                        list="ingredientSuggestions"
-                        placeholder="{{ t.example_potato }}"
-                        autocomplete="off"
-                    >
+                            <div class="input-control">
+
+                                <span class="input-icon">
+                                    🥔
+                                </span>
+
+                                <input
+                                    id="ingredient2"
+                                    type="text"
+                                    name="ingredient2"
+                                    placeholder="{{ t.example_potato }}"
+                                    autocomplete="off"
+                                >
+
+                            </div>
 
 
-                    <label for="weight2">
-                        {{ t.weight_quantity }}
-                    </label>
+                            <div
+                                id="suggestions2"
+                                class="ingredient-suggestions"
+                            ></div>
 
-                    <input
-                        id="weight2"
-                        type="text"
-                        name="weight2"
-                        placeholder="{{ t.example_weight_2 }}"
-                    >
+                        </div>
+
+                    </div>
+
+
+                    <!-- Weight -->
+
+                    <div class="input-group">
+
+                        <label for="weight2">
+                            {{ t.weight_quantity }}
+                        </label>
+
+
+                        <div class="input-control">
+
+                            <span class="input-icon">
+                                ⚖️
+                            </span>
+
+                            <input
+                                id="weight2"
+                                type="text"
+                                name="weight2"
+                                placeholder="{{ t.example_weight_2 }}"
+                            >
+
+                        </div>
+
+                    </div>
 
                 </div>
 
 
-                <!-- Ingredient 3 -->
+
+                <!-- =================================================
+                     INGREDIENT 3
+                ================================================== -->
 
                 <div class="ingredient-box">
 
-                    <div class="ingredient-number">
-                        3
+                    <div class="ingredient-card-header">
+
+                        <div class="ingredient-number">
+                            03
+                        </div>
+
+                        <div>
+
+                            <span class="ingredient-small-label">
+                                Optional Ingredient
+                            </span>
+
+                            <h3>
+                                {{ t.ingredient_3 }}
+                            </h3>
+
+                        </div>
+
                     </div>
 
-                    <h3>
-                        {{ t.ingredient_3 }}
-                    </h3>
+
+                    <!-- Ingredient Name -->
+
+                    <div class="input-group">
+
+                        <label for="ingredient3">
+                            {{ t.ingredient_name }}
+                        </label>
 
 
-                    <label for="ingredient3">
-                        {{ t.ingredient_name }}
-                    </label>
+                        <div class="ingredient-input-wrapper">
 
-                    <input
-                        id="ingredient3"
-                        type="text"
-                        name="ingredient3"
-                        list="ingredientSuggestions"
-                        placeholder="{{ t.example_onion }}"
-                        autocomplete="off"
-                    >
+                            <div class="input-control">
+
+                                <span class="input-icon">
+                                    🧅
+                                </span>
+
+                                <input
+                                    id="ingredient3"
+                                    type="text"
+                                    name="ingredient3"
+                                    placeholder="{{ t.example_onion }}"
+                                    autocomplete="off"
+                                >
+
+                            </div>
 
 
-                    <label for="weight3">
-                        {{ t.weight_quantity }}
-                    </label>
+                            <div
+                                id="suggestions3"
+                                class="ingredient-suggestions"
+                            ></div>
 
-                    <input
-                        id="weight3"
-                        type="text"
-                        name="weight3"
-                        placeholder="{{ t.example_weight_3 }}"
-                    >
+                        </div>
+
+                    </div>
+
+
+                    <!-- Weight -->
+
+                    <div class="input-group">
+
+                        <label for="weight3">
+                            {{ t.weight_quantity }}
+                        </label>
+
+
+                        <div class="input-control">
+
+                            <span class="input-icon">
+                                ⚖️
+                            </span>
+
+                            <input
+                                id="weight3"
+                                type="text"
+                                name="weight3"
+                                placeholder="{{ t.example_weight_3 }}"
+                            >
+
+                        </div>
+
+                    </div>
 
                 </div>
 
             </div>
 
 
-            <!-- =============================================
-                 SEARCH BUTTON
-            ============================================== -->
 
-            <div class="search-button-wrapper">
+            <!-- =================================================
+                 SEARCH ACTION
+            ================================================== -->
+
+            <div class="search-action-area">
+
+                <div class="search-hint">
+
+                    <span>
+                        ✨
+                    </span>
+
+                    <p>
+                        Add the ingredients you already have and let
+                        CookSmartMM find suitable recipes for you.
+                    </p>
+
+                </div>
+
 
                 <button
                     type="submit"
                     class="search-button"
                 >
-                    {{ t.find_recipes }}
+
+                    <span>
+                        {{ t.find_recipes }}
+                    </span>
+
+                    <span class="search-arrow">
+                        →
+                    </span>
+
                 </button>
 
             </div>
@@ -338,6 +534,7 @@
     </div>
 
 </section>
+
 
 
 <!-- =========================================================
@@ -359,21 +556,24 @@
     </div>
 
 
+
     {% if current_user.is_authenticated %}
+
 
         {% if history_recommendations %}
 
             <div class="history-recommend-grid">
 
+
                 {% for recipe in history_recommendations %}
 
                     <article class="history-recommend-card">
 
-                        <!-- =====================================
-                             RECIPE IMAGE
-                        ====================================== -->
+
+                        <!-- Recipe Image -->
 
                         <div class="history-image-wrapper">
+
 
                             {% if recipe.img_src %}
 
@@ -395,16 +595,17 @@
 
                             {% endif %}
 
+
                         </div>
 
 
-                        <!-- =====================================
-                             CONTENT
-                        ====================================== -->
+
+                        <!-- Recipe Content -->
 
                         <div class="history-recommend-content">
 
-                            <!-- Recipe name -->
+
+                            <!-- Recipe Name -->
 
                             {% if
                                 session.get("language", "en") == "my"
@@ -424,7 +625,8 @@
                             {% endif %}
 
 
-                            <!-- Match score -->
+
+                            <!-- Match Score -->
 
                             <p class="history-match-score">
 
@@ -437,9 +639,31 @@
                             </p>
 
 
-                            <!-- Action buttons -->
+
+                            <!-- Main Ingredients -->
+
+                            {% if recipe.main_ingredients %}
+
+                                <div class="history-main-ingredients">
+
+                                    <strong>
+                                        Main Ingredients:
+                                    </strong>
+
+                                    <p>
+                                        {{ recipe.main_ingredients | join(", ") }}
+                                    </p>
+
+                                </div>
+
+                            {% endif %}
+
+
+
+                            <!-- YouTube -->
 
                             <div class="history-recipe-actions">
+
 
                                 {% if recipe.youtube_search %}
 
@@ -454,6 +678,7 @@
 
                                 {% endif %}
 
+
                             </div>
 
                         </div>
@@ -461,6 +686,7 @@
                     </article>
 
                 {% endfor %}
+
 
             </div>
 
@@ -476,6 +702,7 @@
             </div>
 
         {% endif %}
+
 
 
     {% else %}
@@ -499,6 +726,474 @@
 </section>
 
 
+
+<!-- =========================================================
+     INGREDIENT AUTOCOMPLETE DATA
+========================================================= -->
+
+<script type="application/json" id="ingredient-data">
+{{ (ingredient_suggestions or []) | tojson | safe }}
+</script>
+
+
+
+<!-- =========================================================
+     INGREDIENT AUTOCOMPLETE JAVASCRIPT
+========================================================= -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+
+        /* =================================================
+           READ INGREDIENT DATA SAFELY
+        ================================================= */
+
+        const ingredientDataElement =
+            document.getElementById(
+                "ingredient-data"
+            );
+
+
+        let ingredientSuggestions = [];
+
+
+        try {
+
+            ingredientSuggestions =
+                JSON.parse(
+                    ingredientDataElement.textContent
+                );
+
+        }
+        catch (error) {
+
+            console.error(
+                "Unable to load ingredient suggestions:",
+                error
+            );
+
+            ingredientSuggestions = [];
+
+        }
+
+
+
+        /* =================================================
+           AUTOCOMPLETE FUNCTION
+        ================================================= */
+
+        function setupIngredientAutocomplete(
+            inputId,
+            suggestionId
+        ) {
+
+            const input =
+                document.getElementById(
+                    inputId
+                );
+
+
+            const suggestionBox =
+                document.getElementById(
+                    suggestionId
+                );
+
+
+            if (
+                !input
+                ||
+                !suggestionBox
+            ) {
+
+                return;
+
+            }
+
+
+
+            input.addEventListener(
+                "input",
+                function () {
+
+
+                    const searchText =
+                        this.value
+                        .trim()
+                        .toLowerCase();
+
+
+                    suggestionBox.innerHTML =
+                        "";
+
+
+                    /* -----------------------------------------
+                       Wait until 2 characters are typed
+                    ----------------------------------------- */
+
+                    if (
+                        searchText.length < 2
+                    ) {
+
+                        suggestionBox.style.display =
+                            "none";
+
+                        return;
+
+                    }
+
+
+
+                    /* -----------------------------------------
+                       FILTER INGREDIENTS
+                    ----------------------------------------- */
+
+                    let matches =
+                        ingredientSuggestions.filter(
+                            function (ingredient) {
+
+
+                                const lowerIngredient =
+                                    String(
+                                        ingredient
+                                    )
+                                    .toLowerCase()
+                                    .trim();
+
+
+                                /* Exact ingredient */
+
+                                if (
+                                    lowerIngredient
+                                    ===
+                                    searchText
+                                ) {
+
+                                    return true;
+
+                                }
+
+
+                                /* Starts with search */
+
+                                if (
+                                    lowerIngredient.startsWith(
+                                        searchText
+                                    )
+                                ) {
+
+                                    return true;
+
+                                }
+
+
+                                /* Search appears as a word */
+
+                                const words =
+                                    lowerIngredient.split(
+                                        /\s+/
+                                    );
+
+
+                                return words.some(
+                                    function (word) {
+
+                                        return word.startsWith(
+                                            searchText
+                                        );
+
+                                    }
+                                );
+
+                            }
+                        );
+
+
+
+                    /* -----------------------------------------
+                       REMOVE DUPLICATES
+                    ----------------------------------------- */
+
+                    matches = [
+                        ...new Set(
+                            matches
+                        )
+                    ];
+
+
+
+                    /* -----------------------------------------
+                       SORT MATCHES
+                    ----------------------------------------- */
+
+                    matches.sort(
+                        function (a, b) {
+
+
+                            const lowerA =
+                                String(a)
+                                .toLowerCase();
+
+
+                            const lowerB =
+                                String(b)
+                                .toLowerCase();
+
+
+
+                            /* Exact match first */
+
+                            const aExact =
+                                lowerA
+                                ===
+                                searchText;
+
+
+                            const bExact =
+                                lowerB
+                                ===
+                                searchText;
+
+
+                            if (
+                                aExact
+                                &&
+                                !bExact
+                            ) {
+
+                                return -1;
+
+                            }
+
+
+                            if (
+                                !aExact
+                                &&
+                                bExact
+                            ) {
+
+                                return 1;
+
+                            }
+
+
+
+                            /* Starts-with match next */
+
+                            const aStarts =
+                                lowerA.startsWith(
+                                    searchText
+                                );
+
+
+                            const bStarts =
+                                lowerB.startsWith(
+                                    searchText
+                                );
+
+
+                            if (
+                                aStarts
+                                &&
+                                !bStarts
+                            ) {
+
+                                return -1;
+
+                            }
+
+
+                            if (
+                                !aStarts
+                                &&
+                                bStarts
+                            ) {
+
+                                return 1;
+
+                            }
+
+
+
+                            /* Shorter ingredient names first */
+
+                            return (
+                                lowerA.length
+                                -
+                                lowerB.length
+                            );
+
+                        }
+                    );
+
+
+
+                    /* -----------------------------------------
+                       ONLY SHOW 8 RESULTS
+                    ----------------------------------------- */
+
+                    matches =
+                        matches.slice(
+                            0,
+                            8
+                        );
+
+
+
+                    if (
+                        matches.length === 0
+                    ) {
+
+                        suggestionBox.style.display =
+                            "none";
+
+                        return;
+
+                    }
+
+
+
+                    /* -----------------------------------------
+                       BUILD DROPDOWN
+                    ----------------------------------------- */
+
+                    matches.forEach(
+                        function (ingredient) {
+
+
+                            const item =
+                                document.createElement(
+                                    "div"
+                                );
+
+
+                            item.className =
+                                "ingredient-suggestion-item";
+
+
+                            item.textContent =
+                                ingredient;
+
+
+
+                            item.addEventListener(
+                                "mousedown",
+                                function (event) {
+
+
+                                    event.preventDefault();
+
+
+                                    input.value =
+                                        ingredient;
+
+
+                                    suggestionBox.innerHTML =
+                                        "";
+
+
+                                    suggestionBox.style.display =
+                                        "none";
+
+                                }
+                            );
+
+
+                            suggestionBox.appendChild(
+                                item
+                            );
+
+                        }
+                    );
+
+
+                    suggestionBox.style.display =
+                        "block";
+
+                }
+            );
+
+
+
+            /* -----------------------------------------
+               CLOSE ON OUTSIDE CLICK
+            ----------------------------------------- */
+
+            document.addEventListener(
+                "click",
+                function (event) {
+
+
+                    if (
+                        event.target !== input
+                        &&
+                        !suggestionBox.contains(
+                            event.target
+                        )
+                    ) {
+
+                        suggestionBox.style.display =
+                            "none";
+
+                    }
+
+                }
+            );
+
+
+
+            /* -----------------------------------------
+               CLOSE WITH ESC KEY
+            ----------------------------------------- */
+
+            input.addEventListener(
+                "keydown",
+                function (event) {
+
+
+                    if (
+                        event.key === "Escape"
+                    ) {
+
+                        suggestionBox.style.display =
+                            "none";
+
+                    }
+
+                }
+            );
+
+        }
+
+
+
+        setupIngredientAutocomplete(
+            "ingredient1",
+            "suggestions1"
+        );
+
+
+        setupIngredientAutocomplete(
+            "ingredient2",
+            "suggestions2"
+        );
+
+
+        setupIngredientAutocomplete(
+            "ingredient3",
+            "suggestions3"
+        );
+
+    }
+);
+
+</script>
+
+
+
 <!-- =========================================================
      SLIDER JAVASCRIPT
 ========================================================= -->
@@ -509,22 +1204,27 @@ document.addEventListener(
     "DOMContentLoaded",
     function () {
 
+
         let currentCookSlide = 0;
+
 
         const cookSlides =
             document.querySelectorAll(
                 ".csm-slide"
             );
 
+
         const cookDots =
             document.querySelectorAll(
                 ".csm-dot"
             );
 
+
         const cookNextBtn =
             document.querySelector(
                 ".csm-next"
             );
+
 
         const cookPrevBtn =
             document.querySelector(
@@ -535,13 +1235,17 @@ document.addEventListener(
         if (
             cookSlides.length === 0
         ) {
+
             return;
+
         }
+
 
 
         function showCookSlide(
             index
         ) {
+
 
             cookSlides.forEach(
                 function (slide) {
@@ -587,9 +1291,12 @@ document.addEventListener(
         }
 
 
+
         function nextCookSlide() {
 
+
             currentCookSlide++;
+
 
             if (
                 currentCookSlide
@@ -601,6 +1308,7 @@ document.addEventListener(
 
             }
 
+
             showCookSlide(
                 currentCookSlide
             );
@@ -608,9 +1316,12 @@ document.addEventListener(
         }
 
 
+
         function previousCookSlide() {
 
+
             currentCookSlide--;
+
 
             if (
                 currentCookSlide < 0
@@ -621,11 +1332,13 @@ document.addEventListener(
 
             }
 
+
             showCookSlide(
                 currentCookSlide
             );
 
         }
+
 
 
         if (
@@ -640,6 +1353,7 @@ document.addEventListener(
         }
 
 
+
         if (
             cookPrevBtn
         ) {
@@ -652,18 +1366,22 @@ document.addEventListener(
         }
 
 
+
         cookDots.forEach(
             function (
                 dot,
                 index
             ) {
 
+
                 dot.addEventListener(
                     "click",
                     function () {
 
+
                         currentCookSlide =
                             index;
+
 
                         showCookSlide(
                             currentCookSlide
@@ -676,6 +1394,7 @@ document.addEventListener(
         );
 
 
+
         setInterval(
             nextCookSlide,
             5000
@@ -685,5 +1404,6 @@ document.addEventListener(
 );
 
 </script>
+
 
 {% endblock %}

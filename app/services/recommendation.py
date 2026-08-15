@@ -1,5 +1,7 @@
+import ast
 import os
 import re
+
 import pandas as pd
 
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -10,18 +12,137 @@ from app.services.substitution import get_substitutes
 
 class RecipeRecommender:
 
+    # =====================================================
+    # COMMON SUPPORTING INGREDIENTS
+    # =====================================================
+    #
+    # These ingredients are normally seasonings,
+    # flavourings, cooking liquids or minor additions.
+    #
+    # They are still used by TF-IDF and general matching,
+    # but they are NOT normally treated as main ingredients.
+    # =====================================================
+
+    SUPPORTING_INGREDIENTS = {
+        "salt",
+        "pepper",
+        "black pepper",
+        "white pepper",
+        "water",
+        "oil",
+        "cooking oil",
+        "vegetable oil",
+        "olive oil",
+        "sesame oil",
+        "butter",
+
+        "sugar",
+        "brown sugar",
+        "honey",
+
+        "garlic",
+        "ginger",
+
+        "turmeric",
+        "cumin",
+        "coriander",
+        "cinnamon",
+        "cardamom",
+        "clove",
+        "cloves",
+
+        "chili",
+        "chilli",
+        "chili powder",
+        "paprika",
+
+        "fish sauce",
+        "soy sauce",
+        "oyster sauce",
+
+        "lime",
+        "lime juice",
+        "lemon",
+        "lemon juice",
+
+        "vinegar",
+
+        "spring onion",
+        "green onion",
+
+        "parsley",
+        "cilantro",
+
+        "stock",
+        "broth"
+    }
+
+    # =====================================================
+    # MEASUREMENT / PREPARATION WORDS
+    # =====================================================
+
+    INGREDIENT_NOISE_WORDS = {
+        "cup",
+        "cups",
+        "tablespoon",
+        "tablespoons",
+        "teaspoon",
+        "teaspoons",
+        "tbsp",
+        "tsp",
+        "pound",
+        "pounds",
+        "ounce",
+        "ounces",
+        "oz",
+        "gram",
+        "grams",
+        "kg",
+        "g",
+        "ml",
+        "liter",
+        "liters",
+
+        "large",
+        "small",
+        "medium",
+
+        "fresh",
+        "ground",
+        "chopped",
+        "finely",
+        "sliced",
+        "diced",
+        "minced",
+        "crushed",
+        "peeled",
+        "grated",
+        "shredded",
+
+        "optional",
+        "divided",
+        "taste"
+    }
+
+    # =====================================================
+    # INITIALIZATION
+    # =====================================================
+
     def __init__(
         self,
         dataset_path="data/recipe.csv"
     ):
-        # -------------------------------------------------
-        # LOAD NEW DATASET
-        # -------------------------------------------------
-
-        self.recipes = pd.read_csv(dataset_path)
 
         # -------------------------------------------------
-        # RENAME NEW DATASET COLUMNS
+        # LOAD DATASET
+        # -------------------------------------------------
+
+        self.recipes = pd.read_csv(
+            dataset_path
+        )
+
+        # -------------------------------------------------
+        # RENAME DATASET COLUMNS
         # -------------------------------------------------
 
         self.recipes = self.recipes.rename(
@@ -35,7 +156,7 @@ class RecipeRecommender:
         )
 
         # -------------------------------------------------
-        # CHECK REQUIRED COLUMNS
+        # REQUIRED COLUMNS
         # -------------------------------------------------
 
         required_columns = [
@@ -61,13 +182,13 @@ class RecipeRecommender:
         # OPTIONAL BURMESE COLUMNS
         # -------------------------------------------------
 
-        optional_columns = [
+        burmese_columns = [
             "recipe_name_my",
             "ingredients_my",
             "directions_my"
         ]
 
-        for column in optional_columns:
+        for column in burmese_columns:
 
             if column not in self.recipes.columns:
                 self.recipes[column] = ""
@@ -79,7 +200,7 @@ class RecipeRecommender:
             )
 
         # -------------------------------------------------
-        # LOCAL IMAGE FOLDER
+        # IMAGE DIRECTORY
         # -------------------------------------------------
 
         self.image_folder = os.path.join(
@@ -89,7 +210,7 @@ class RecipeRecommender:
         )
 
         # -------------------------------------------------
-        # PREPARE INGREDIENT TEXT
+        # CLEAN INGREDIENT TEXT
         # -------------------------------------------------
 
         self.recipes[
@@ -118,7 +239,7 @@ class RecipeRecommender:
         )
 
         # -------------------------------------------------
-        # NEAREST NEIGHBOURS
+        # KNN
         # -------------------------------------------------
 
         self.model = NearestNeighbors(
@@ -140,22 +261,13 @@ class RecipeRecommender:
         )
 
     # =====================================================
-    # DATASET INGREDIENT CLEANING
+    # DATASET CLEANING
     # =====================================================
 
     def clean_dataset_ingredients(
         self,
         text
     ):
-        """
-        Clean the new dataset's Cleaned_Ingredients field.
-
-        It may look like:
-        ['chicken', 'garlic', 'onion']
-
-        This function converts it to:
-        chicken garlic onion
-        """
 
         text = str(text).lower()
 
@@ -199,7 +311,7 @@ class RecipeRecommender:
         return text
 
     # =====================================================
-    # INGREDIENT NORMALIZATION
+    # NORMALIZE ONE INGREDIENT
     # =====================================================
 
     def normalize_ingredient(
@@ -211,10 +323,31 @@ class RecipeRecommender:
             ingredient
         ).lower().strip()
 
+        # Remove numbers/fractions
+        ingredient = re.sub(
+            r"\d+([./]\d+)?",
+            " ",
+            ingredient
+        )
+
+        # Remove punctuation
         ingredient = re.sub(
             r"[^a-zA-Z\s]",
             " ",
             ingredient
+        )
+
+        words = []
+
+        for word in ingredient.split():
+
+            if word not in self.INGREDIENT_NOISE_WORDS:
+                words.append(
+                    word
+                )
+
+        ingredient = " ".join(
+            words
         )
 
         ingredient = re.sub(
@@ -223,6 +356,10 @@ class RecipeRecommender:
             ingredient
         ).strip()
 
+        # -------------------------------------------------
+        # SIMPLE SINGULARIZATION
+        # -------------------------------------------------
+
         if ingredient.endswith("ies"):
 
             ingredient = (
@@ -230,7 +367,10 @@ class RecipeRecommender:
                 + "y"
             )
 
-        elif ingredient.endswith("es"):
+        elif (
+            ingredient.endswith("es")
+            and len(ingredient) > 4
+        ):
 
             ingredient = (
                 ingredient[:-2]
@@ -248,6 +388,202 @@ class RecipeRecommender:
         return ingredient
 
     # =====================================================
+    # PARSE ORIGINAL INGREDIENT LIST
+    # =====================================================
+
+    def parse_recipe_ingredients(
+        self,
+        ingredient_text
+    ):
+        """
+        Attempts to preserve complete ingredient phrases.
+
+        Supports dataset values such as:
+
+        ['2 chicken breasts', '1 onion', '2 tomatoes']
+
+        and normal comma-separated text.
+        """
+
+        if pd.isna(
+            ingredient_text
+        ):
+            return []
+
+        text = str(
+            ingredient_text
+        ).strip()
+
+        if not text:
+            return []
+
+        ingredients = []
+
+        # -------------------------------------------------
+        # TRY PYTHON-LIST FORMAT
+        # -------------------------------------------------
+
+        try:
+
+            parsed = ast.literal_eval(
+                text
+            )
+
+            if isinstance(
+                parsed,
+                list
+            ):
+
+                ingredients = [
+                    str(item)
+                    for item in parsed
+                ]
+
+        except (
+            ValueError,
+            SyntaxError
+        ):
+
+            pass
+
+        # -------------------------------------------------
+        # FALLBACK TO COMMA SEPARATION
+        # -------------------------------------------------
+
+        if not ingredients:
+
+            ingredients = [
+                item.strip()
+                for item in text.split(",")
+                if item.strip()
+            ]
+
+        return ingredients
+
+    # =====================================================
+    # SUPPORTING INGREDIENT CHECK
+    # =====================================================
+
+    def is_supporting_ingredient(
+        self,
+        ingredient
+    ):
+
+        normalized = (
+            self.normalize_ingredient(
+                ingredient
+            )
+        )
+
+        if not normalized:
+            return True
+
+        # Exact check
+        if normalized in self.SUPPORTING_INGREDIENTS:
+            return True
+
+        # Phrase check
+        for supporting in self.SUPPORTING_INGREDIENTS:
+
+            if (
+                normalized == supporting
+                or
+                normalized.endswith(
+                    " " + supporting
+                )
+            ):
+                return True
+
+        return False
+
+    # =====================================================
+    # IDENTIFY MAIN INGREDIENTS
+    # =====================================================
+
+    def identify_main_ingredients(
+        self,
+        recipe_ingredients,
+        max_main=5
+    ):
+        """
+        Rule-based main ingredient detector.
+
+        Main ingredients:
+        substantial recipe ingredients.
+
+        Supporting ingredients:
+        seasonings, sauces, oils, spices, etc.
+        """
+
+        ingredient_list = (
+            self.parse_recipe_ingredients(
+                recipe_ingredients
+            )
+        )
+
+        main_ingredients = []
+
+        for ingredient in ingredient_list:
+
+            normalized = (
+                self.normalize_ingredient(
+                    ingredient
+                )
+            )
+
+            if not normalized:
+                continue
+
+            if self.is_supporting_ingredient(
+                normalized
+            ):
+                continue
+
+            if normalized not in main_ingredients:
+
+                main_ingredients.append(
+                    normalized
+                )
+
+        # -------------------------------------------------
+        # FALLBACK
+        #
+        # Some recipes contain mostly supporting ingredients.
+        # Instead of returning nothing, use first meaningful
+        # ingredients.
+        # -------------------------------------------------
+
+        if not main_ingredients:
+
+            for ingredient in ingredient_list:
+
+                normalized = (
+                    self.normalize_ingredient(
+                        ingredient
+                    )
+                )
+
+                if (
+                    normalized
+                    and
+                    normalized not in main_ingredients
+                ):
+
+                    main_ingredients.append(
+                        normalized
+                    )
+
+                if (
+                    len(main_ingredients)
+                    >= max_main
+                ):
+                    break
+
+        return main_ingredients[
+            :max_main
+        ]
+
+    # =====================================================
     # IMAGE HANDLING
     # =====================================================
 
@@ -255,12 +591,10 @@ class RecipeRecommender:
         self,
         image_name
     ):
-        """
-        Use Image_Name from the new dataset to find
-        the correct image inside app/static/food_images.
-        """
 
-        if pd.isna(image_name):
+        if pd.isna(
+            image_name
+        ):
             return ""
 
         image_name = str(
@@ -277,10 +611,6 @@ class RecipeRecommender:
             ".webp"
         ]
 
-        # -------------------------------------------------
-        # Image_Name already includes extension
-        # -------------------------------------------------
-
         existing_extension = (
             os.path.splitext(
                 image_name
@@ -288,7 +618,11 @@ class RecipeRecommender:
             .lower()
         )
 
-        if existing_extension in allowed_extensions:
+        # Image_Name already includes extension
+        if (
+            existing_extension
+            in allowed_extensions
+        ):
 
             full_path = os.path.join(
                 self.image_folder,
@@ -298,15 +632,13 @@ class RecipeRecommender:
             if os.path.exists(
                 full_path
             ):
+
                 return (
                     "food_images/"
                     + image_name
                 )
 
-        # -------------------------------------------------
         # Try common extensions
-        # -------------------------------------------------
-
         for extension in allowed_extensions:
 
             filename = (
@@ -331,7 +663,7 @@ class RecipeRecommender:
         return ""
 
     # =====================================================
-    # INGREDIENT MATCH SCORE
+    # GENERAL INGREDIENT MATCH
     # =====================================================
 
     def calculate_ingredient_match(
@@ -340,9 +672,11 @@ class RecipeRecommender:
         recipe_ingredients
     ):
 
-        recipe_ingredients = str(
-            recipe_ingredients
-        ).lower()
+        recipe_text = (
+            self.clean_dataset_ingredients(
+                recipe_ingredients
+            )
+        )
 
         valid_user_ingredients = []
 
@@ -354,7 +688,11 @@ class RecipeRecommender:
                 )
             )
 
-            if cleaned:
+            if (
+                cleaned
+                and
+                cleaned not in valid_user_ingredients
+            ):
 
                 valid_user_ingredients.append(
                     cleaned
@@ -363,19 +701,17 @@ class RecipeRecommender:
         if not valid_user_ingredients:
             return 0
 
-        matched_count = 0
+        matched = 0
 
         for ingredient in valid_user_ingredients:
 
-            if ingredient in recipe_ingredients:
-                matched_count += 1
+            if ingredient in recipe_text:
+                matched += 1
 
         score = (
-            matched_count
+            matched
             /
-            len(
-                valid_user_ingredients
-            )
+            len(valid_user_ingredients)
         ) * 100
 
         return round(
@@ -384,24 +720,116 @@ class RecipeRecommender:
         )
 
     # =====================================================
-    # FINAL SCORE
+    # MAIN INGREDIENT MATCH SCORE
+    # =====================================================
+
+    def calculate_main_ingredient_match(
+        self,
+        user_ingredients,
+        main_ingredients
+    ):
+        """
+        Measures whether the ingredients entered by the user
+        match the important/main ingredients of the recipe.
+        """
+
+        if not main_ingredients:
+            return 0
+
+        normalized_user = []
+
+        for ingredient in user_ingredients:
+
+            normalized = (
+                self.normalize_ingredient(
+                    ingredient
+                )
+            )
+
+            if (
+                normalized
+                and
+                normalized not in normalized_user
+            ):
+
+                normalized_user.append(
+                    normalized
+                )
+
+        if not normalized_user:
+            return 0
+
+        match_count = 0
+
+        for user_ingredient in normalized_user:
+
+            for main_ingredient in main_ingredients:
+
+                if (
+                    user_ingredient
+                    in main_ingredient
+                    or
+                    main_ingredient
+                    in user_ingredient
+                ):
+
+                    match_count += 1
+                    break
+
+        score = (
+            match_count
+            /
+            len(normalized_user)
+        ) * 100
+
+        return round(
+            score,
+            2
+        )
+
+    # =====================================================
+    # FINAL HYBRID SCORE
     # =====================================================
 
     def calculate_final_score(
         self,
         ingredient_match_score,
+        main_ingredient_match_score,
         tfidf_score
     ):
+        """
+        Hybrid recommendation score.
 
-        if ingredient_match_score == 100:
-            return 100
+        45% general ingredient match
+        35% main ingredient match
+        20% TF-IDF cosine similarity
+        """
 
         final_score = (
             ingredient_match_score
-            * 0.75
+            * 0.45
+        ) + (
+            main_ingredient_match_score
+            * 0.35
         ) + (
             tfidf_score
-            * 0.25
+            * 0.20
+        )
+
+        # Bonus when ALL user ingredients match
+        # both generally and as important ingredients.
+        if (
+            ingredient_match_score == 100
+            and
+            main_ingredient_match_score == 100
+        ):
+
+            final_score += 5
+
+        # Do not exceed 100
+        final_score = min(
+            final_score,
+            100
         )
 
         return round(
@@ -419,23 +847,11 @@ class RecipeRecommender:
         recipe_ingredients
     ):
 
-        recipe_ingredients = str(
-            recipe_ingredients
-        ).lower()
-
-        recipe_list = [
-            item.strip()
-            for item in recipe_ingredients.split(",")
-            if item.strip()
-        ]
-
-        if len(recipe_list) <= 1:
-
-            recipe_list = [
-                item.strip()
-                for item in recipe_ingredients.split()
-                if item.strip()
-            ]
+        ingredient_list = (
+            self.parse_recipe_ingredients(
+                recipe_ingredients
+            )
+        )
 
         normalized_user = [
             self.normalize_ingredient(
@@ -449,15 +865,18 @@ class RecipeRecommender:
 
         missing = []
 
-        for recipe_ingredient in recipe_list:
-
-            found = False
+        for recipe_ingredient in ingredient_list:
 
             normalized_recipe = (
                 self.normalize_ingredient(
                     recipe_ingredient
                 )
             )
+
+            if not normalized_recipe:
+                continue
+
+            found = False
 
             for user_ingredient in normalized_user:
 
@@ -478,9 +897,15 @@ class RecipeRecommender:
 
             if not found:
 
-                missing.append(
-                    recipe_ingredient
-                )
+                # Avoid showing salt/oil/etc as
+                # important missing ingredients.
+                if not self.is_supporting_ingredient(
+                    normalized_recipe
+                ):
+
+                    missing.append(
+                        normalized_recipe
+                    )
 
         return missing[:5]
 
@@ -510,7 +935,7 @@ class RecipeRecommender:
         )
 
     # =====================================================
-    # BUILD RECIPE DICTIONARY
+    # BUILD RESULT DICTIONARY
     # =====================================================
 
     def build_recipe_dictionary(
@@ -518,7 +943,9 @@ class RecipeRecommender:
         recipe,
         similarity_score,
         ingredient_match_score=None,
+        main_ingredient_match_score=None,
         tfidf_score=None,
+        main_ingredients=None,
         missing_ingredients=None,
         substitutes=None
     ):
@@ -532,16 +959,8 @@ class RecipeRecommender:
 
         recipe_data = {
 
-            # -----------------------------------------
-            # ID
-            # -----------------------------------------
-
             "recipe_id":
                 int(recipe.name),
-
-            # -----------------------------------------
-            # ENGLISH
-            # -----------------------------------------
 
             "recipe_name":
                 recipe_name,
@@ -558,10 +977,7 @@ class RecipeRecommender:
                     ""
                 ),
 
-            # -----------------------------------------
-            # BURMESE
-            # -----------------------------------------
-
+            # Burmese
             "recipe_name_my":
                 recipe.get(
                     "recipe_name_my",
@@ -580,10 +996,7 @@ class RecipeRecommender:
                     ""
                 ),
 
-            # -----------------------------------------
-            # IMAGE
-            # -----------------------------------------
-
+            # Image
             "img_src":
                 self.get_recipe_image(
                     recipe.get(
@@ -592,28 +1005,41 @@ class RecipeRecommender:
                     )
                 ),
 
-            # -----------------------------------------
-            # RECOMMENDATION SCORE
-            # -----------------------------------------
-
+            # Recommendation
             "similarity_score":
                 similarity_score,
 
-            # -----------------------------------------
-            # YOUTUBE
-            # -----------------------------------------
+            # Main ingredients
+            "main_ingredients":
+                main_ingredients
+                or [],
 
+            # YouTube
             "youtube_search":
                 self.create_youtube_link(
                     recipe_name
                 )
         }
 
-        if ingredient_match_score is not None:
+        if (
+            ingredient_match_score
+            is not None
+        ):
 
             recipe_data[
                 "ingredient_match_score"
             ] = ingredient_match_score
+
+        if (
+            main_ingredient_match_score
+            is not None
+        ):
+
+            recipe_data[
+                "main_ingredient_match_score"
+            ] = (
+                main_ingredient_match_score
+            )
 
         if tfidf_score is not None:
 
@@ -636,25 +1062,15 @@ class RecipeRecommender:
         return recipe_data
 
     # =====================================================
-    # NORMAL RECOMMENDATION
+    # RECOMMEND
     # =====================================================
 
     def recommend(
         self,
         user_ingredients,
         quantity_text="",
-        max_time=None,
-        difficulty=None,
         top_n=5
     ):
-        """
-        max_time and difficulty are kept in the function
-        temporarily so routes.py does not break.
-
-        The new dataset does not contain cooking-time or
-        difficulty information, so these filters are currently
-        ignored.
-        """
 
         normalized_ingredients = []
 
@@ -663,6 +1079,7 @@ class RecipeRecommender:
             if not str(
                 ingredient
             ).strip():
+
                 continue
 
             cleaned = (
@@ -671,7 +1088,11 @@ class RecipeRecommender:
                 )
             )
 
-            if cleaned:
+            if (
+                cleaned
+                and
+                cleaned not in normalized_ingredients
+            ):
 
                 normalized_ingredients.append(
                     cleaned
@@ -688,20 +1109,17 @@ class RecipeRecommender:
             normalized_ingredients
         )
 
-        # Quantity is not useful for TF-IDF matching
-        # in this dataset, so it is intentionally not added.
-
         user_vector = (
             self.vectorizer.transform(
                 [user_input]
             )
         )
 
+        # Search more candidates so reranking has
+        # enough recipes to work with.
         search_count = min(
-            150,
-            len(
-                self.recipes
-            )
+            250,
+            len(self.recipes)
         )
 
         distances, indices = (
@@ -714,7 +1132,7 @@ class RecipeRecommender:
         recommendations = []
 
         # -------------------------------------------------
-        # BUILD RECOMMENDATIONS
+        # PROCESS CANDIDATES
         # -------------------------------------------------
 
         for index, distance in zip(
@@ -729,7 +1147,7 @@ class RecipeRecommender:
             )
 
             # ---------------------------------------------
-            # TF-IDF / COSINE SCORE
+            # TF-IDF SCORE
             # ---------------------------------------------
 
             tfidf_score = round(
@@ -747,7 +1165,7 @@ class RecipeRecommender:
             )
 
             # ---------------------------------------------
-            # INGREDIENT MATCH
+            # GENERAL INGREDIENT MATCH
             # ---------------------------------------------
 
             ingredient_match_score = (
@@ -760,12 +1178,36 @@ class RecipeRecommender:
             )
 
             # ---------------------------------------------
-            # FINAL SCORE
+            # MAIN INGREDIENT DETECTION
+            # ---------------------------------------------
+
+            main_ingredients = (
+                self.identify_main_ingredients(
+                    recipe[
+                        "ingredients"
+                    ]
+                )
+            )
+
+            # ---------------------------------------------
+            # MAIN INGREDIENT MATCH
+            # ---------------------------------------------
+
+            main_ingredient_match_score = (
+                self.calculate_main_ingredient_match(
+                    normalized_ingredients,
+                    main_ingredients
+                )
+            )
+
+            # ---------------------------------------------
+            # FINAL HYBRID SCORE
             # ---------------------------------------------
 
             final_score = (
                 self.calculate_final_score(
                     ingredient_match_score,
+                    main_ingredient_match_score,
                     tfidf_score
                 )
             )
@@ -778,7 +1220,7 @@ class RecipeRecommender:
                 self.find_missing_ingredients(
                     normalized_ingredients,
                     recipe[
-                        "cleaned_ingredients"
+                        "ingredients"
                     ]
                 )
             )
@@ -802,7 +1244,9 @@ class RecipeRecommender:
                     recipe=recipe,
                     similarity_score=final_score,
                     ingredient_match_score=ingredient_match_score,
+                    main_ingredient_match_score=main_ingredient_match_score,
                     tfidf_score=tfidf_score,
+                    main_ingredients=main_ingredients,
                     missing_ingredients=missing_ingredients,
                     substitutes=substitute_suggestions
                 )
@@ -813,22 +1257,34 @@ class RecipeRecommender:
             )
 
         # -------------------------------------------------
-        # BEST SCORE FIRST
+        # SORT BEST RESULTS
         # -------------------------------------------------
 
         recommendations = sorted(
             recommendations,
             key=lambda item:
-                item[
-                    "similarity_score"
-                ],
+                (
+                    item[
+                        "similarity_score"
+                    ],
+                    item.get(
+                        "main_ingredient_match_score",
+                        0
+                    ),
+                    item.get(
+                        "ingredient_match_score",
+                        0
+                    )
+                ),
             reverse=True
         )
 
-        return recommendations[:top_n]
+        return recommendations[
+            :top_n
+        ]
 
     # =====================================================
-    # PERSONALIZED RECOMMENDATIONS FROM FAVOURITES
+    # PERSONALIZED RECOMMENDATION
     # =====================================================
 
     def recommend_from_history(
@@ -883,10 +1339,8 @@ class RecipeRecommender:
         )
 
         search_count = min(
-            100,
-            len(
-                self.recipes
-            )
+            150,
+            len(self.recipes)
         )
 
         distances, indices = (
@@ -919,8 +1373,10 @@ class RecipeRecommender:
                 .strip()
             )
 
-            # Skip recipes already saved
-            if recipe_name in saved_recipe_names:
+            if (
+                recipe_name
+                in saved_recipe_names
+            ):
                 continue
 
             tfidf_score = round(
@@ -937,10 +1393,20 @@ class RecipeRecommender:
                 2
             )
 
+            main_ingredients = (
+                self.identify_main_ingredients(
+                    recipe[
+                        "ingredients"
+                    ]
+                )
+            )
+
             recipe_data = (
                 self.build_recipe_dictionary(
                     recipe=recipe,
-                    similarity_score=tfidf_score
+                    similarity_score=tfidf_score,
+                    tfidf_score=tfidf_score,
+                    main_ingredients=main_ingredients
                 )
             )
 

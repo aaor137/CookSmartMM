@@ -75,9 +75,11 @@ translations = {
 "search_title": "Search Recipes with Your Ingredients",
 "search_description": "Enter up to 3 ingredients and their weight/quantity. You can also filter by difficulty and cooking time.",
 "home": "Home",
+"register": "register",
 "hello": "Hello",
 "welcome": "Welcome to CookSmartMM",
 "welcome_badge": "Welcome to CookSmartMM",
+
 "welcome_message": "CookSmartMM is your smart cooking companion. Find recipes based on the ingredients you have at home, and enjoy cooking with ease.",
     },
 

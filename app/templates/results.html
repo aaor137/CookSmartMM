@@ -2,7 +2,6 @@
 
 {% block content %}
 
-
 <!-- =========================================================
      RESULTS HEADER
 ========================================================= -->
@@ -46,7 +45,6 @@
 
                 <article class="recipe-card">
 
-
                     <!-- =====================================
                          RECIPE IMAGE
                     ====================================== -->
@@ -82,8 +80,9 @@
 
                     <div class="recipe-content">
 
-
-                        <!-- Recipe Name -->
+                        <!-- =================================
+                             RECIPE NAME
+                        ================================== -->
 
                         {% if
                             session.get("language", "en") == "my"
@@ -104,7 +103,7 @@
 
 
                         <!-- =================================
-                             MATCH SCORE
+                             OVERALL MATCH SCORE
                         ================================== -->
 
                         <div class="recipe-score-box">
@@ -118,6 +117,83 @@
                             </strong>
 
                         </div>
+
+
+                        <!-- =================================
+                             SCORE BREAKDOWN
+                             Useful for testing/demo
+                        ================================== -->
+
+                        <div class="recipe-score-details">
+
+                            {% if recipe.ingredient_match_score is defined %}
+
+                                <p>
+                                    <strong>
+                                        Ingredient Match:
+                                    </strong>
+
+                                    {{ recipe.ingredient_match_score }}%
+                                </p>
+
+                            {% endif %}
+
+
+                            {% if recipe.main_ingredient_match_score is defined %}
+
+                                <p>
+                                    <strong>
+                                        Main Ingredient Match:
+                                    </strong>
+
+                                    {{ recipe.main_ingredient_match_score }}%
+                                </p>
+
+                            {% endif %}
+
+
+                            {% if recipe.tfidf_score is defined %}
+
+                                <p>
+                                    <strong>
+                                        TF-IDF Similarity:
+                                    </strong>
+
+                                    {{ recipe.tfidf_score }}%
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- =================================
+                             MAIN INGREDIENTS
+                        ================================== -->
+
+                        {% if recipe.main_ingredients %}
+
+                            <div class="main-ingredient-box">
+
+                                <h4>
+                                    Main Ingredients
+                                </h4>
+
+                                <div class="main-ingredient-list">
+
+                                    {% for ingredient in recipe.main_ingredients %}
+
+                                        <span class="main-ingredient-item">
+                                            {{ ingredient }}
+                                        </span>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
 
 
                         <!-- =================================
@@ -194,7 +270,7 @@
 
 
                         <!-- =================================
-                             INGREDIENTS
+                             FULL INGREDIENTS
                         ================================== -->
 
                         <details class="recipe-details">
@@ -267,7 +343,6 @@
 
                         <div class="recipe-actions">
 
-
                             <!-- YouTube -->
 
                             {% if recipe.youtube_search %}
@@ -324,11 +399,6 @@
                                         value="{{ recipe.youtube_search }}"
                                     >
 
-                                    <!--
-                                        The new dataset does not contain
-                                        an original recipe URL.
-                                    -->
-
                                     <input
                                         type="hidden"
                                         name="recipe_url"
@@ -343,7 +413,6 @@
                                     </button>
 
                                 </form>
-
 
                             {% else %}
 
@@ -360,7 +429,6 @@
                                 </p>
 
                             {% endif %}
-
 
                         </div>
 
@@ -405,6 +473,5 @@
     {% endif %}
 
 </section>
-
 
 {% endblock %}

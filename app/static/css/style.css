@@ -2859,3 +2859,54 @@ summary {
     }
 
 }
+.main-ingredient-box {
+    margin: 18px 0;
+    padding: 16px;
+
+    background: #fff3ea;
+
+    border: 1px solid #efd4c4;
+    border-radius: 14px;
+}
+
+.main-ingredient-box h4 {
+    margin-bottom: 10px;
+
+    color: #b95132;
+}
+
+.main-ingredient-list {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+}
+
+.main-ingredient-item {
+    padding: 7px 11px;
+
+    background: #ffffff;
+
+    border: 1px solid #e7c4b2;
+    border-radius: 20px;
+
+    color: #67493d;
+
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.recipe-score-details {
+    margin: 14px 0;
+    padding: 13px 15px;
+
+    background: #fffaf6;
+
+    border-radius: 12px;
+}
+
+.recipe-score-details p {
+    margin: 5px 0;
+
+    color: #70574c;
+}
