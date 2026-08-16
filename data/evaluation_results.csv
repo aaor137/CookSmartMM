@@ -1,0 +1,25 @@
+ingredients,expected_recipe,rank_1,rank_2,rank_3,rank_4,rank_5,top1_correct,top3_correct,top5_correct
+"fish, rice noodles, lemongrass",Mohinga,Rakhine Mont Di,Mont Di,Mohinga,Green Curry Shrimp with Noodles,Thai Beef Stew with Lemongrass and Noodles,False,True,True
+"fermented tea leaves, cabbage, peanut",Myanmar Tea Leaf Salad,Myanmar Tea Leaf Salad,Ginger Salad,Shan Tofu Salad,Instant-Pot Korean Chile-Braised Brisket and Kimchi Coleslaw,Crunchy Turkey Salad with Peanut Dressing,True,True,True
+"chicken, coconut milk, egg noodles",Ohn No Khao Swe,Ohn No Khao Swe,Chicken Nuggets with Mango and Avocado Salsa,Weeknight Tandoori Chicken,22-Minute Coconut Chicken Curry,Ultimate Green Curry (Gaeng Khiaw Wan Gai),True,True,True
+"chicken, tomato, rice noodles",Shan Noodles,Shan Noodles,Myanmar Chicken Curry,Indian-Spiced Chicken With Tomato and Cream,Easy General Tso's Chicken,Chicken Stew with Okra,True,True,True
+"thick rice noodles, chicken, chickpea flour",Nan Gyi Thoke,Nan Gyi Thoke,Tofu Nway,Ohn No Khao Swe,"Persian ""Matzo Balls"" with Chickpeas and Chicken (Gondi)",Mohinga,True,True,True
+"rice noodles, pork, egg",Kyay Oh,Kyay Oh,Braised Spiced Pork with Cao Lau Noodles,Sichuanese Wontons in Chilli Oil Sauce (Hong You Chao Shou),Asian Meatballs with Sesame Lime Dipping Sauce,Crab-and-Pork Spring Rolls,True,True,True
+"chickpea tofu, cabbage, peanut",Shan Tofu Salad,Shan Tofu Salad,Ginger Salad,Myanmar Tea Leaf Salad,Instant-Pot Korean Chile-Braised Brisket and Kimchi Coleslaw,Crunchy Turkey Salad with Peanut Dressing,True,True,True
+"pennywort, tomato, onion",Pennywort Salad,Pennywort Salad,Burmese Corn Salad,Burmese Long Bean Salad,Burmese Tomato Salad,Panfried Pressed Poussins,True,True,True
+"cucumber, onion, peanut",Burmese Cucumber Salad,Burmese Cucumber Salad,Coconut-Mango Rice Noodle Salad,Burmese Corn Salad,Burmese Long Bean Salad,Burmese Tomato Salad,True,True,True
+"chickpea, onion, tomato",Burmese Chickpea Salad,Burmese Chickpea Salad,Samosa Thoke,Moroccan Slow-Cooked Lamb,Pan-Roasted Chicken with Harissa Chickpeas,Chickpea Spread,True,True,True
+"roselle leaves, bamboo shoots, garlic",Burmese Roselle Leaves Curry,Burmese Roselle Leaves Curry,Burmese Bamboo Shoot Curry,Fresh Filipino Spring Rolls (Lumpia Sariwa),Pork Braised in Dark Soy Sauce,Buddha's Delight,True,True,True
+"bamboo shoots, pork, onion",Burmese Bamboo Shoot Curry,Burmese Bamboo Shoot Curry,Burmese Pork Curry,Burmese Roselle Leaves Curry,Carnitas: Braised and Fried Pork,Slow-Cooked Carnitas Tacos,True,True,True
+"beef, onion, tomato",Burmese Beef Curry,Burmese Beef Curry,Espagnole Sauce,Chunky Red Chili,Beef and Guinness Pie,Hamburger Soup,True,True,True
+"prawn, onion, tomato",Burmese Prawn Curry,Burmese Prawn Curry,Drunk Apricot Shito (Ghanaian Hot Pepper Sauce),Burmese Egg Curry,Burmese Potato Salad,Burmese Chickpea Salad,True,True,True
+"yellow lentils, onion, turmeric",Burmese Lentil Soup,Burmese Lentil Soup,Everyday Yellow Dal,Hanoi Grilled Turmeric Fish with Dill and Onion,Spiced Lentil and Caramelized Onion Baked Eggs,Baya Kyaw,True,True,True
+"sticky rice, sesame, coconut",Kauk Nyin Paung,Kauk Nyin Paung,Shwe Yin Aye,Coconut Milk Sticky Rice with Mangoes,Turf Mix,Htamane,True,True,True
+"yellow split peas, onion, chili",Baya Kyaw,Baya Kyaw,Heirloom Tomato Pico de Gallo,Spiced Dal with Fluffy Rice and Salted Yogurt,Persian Beef-and-Split-Pea Stew,Carrot-Coconut Soup,True,True,True
+"semolina, coconut milk, sesame",Sanwin Makin,Sanwin Makin,Coconut Rice Pudding Pie,"Rice Pudding with Ginger, Amaranth, and Mango","Mochi Cake, Any Way You Want It",Steak Skewers with Scallion Dipping Sauce,True,True,True
+"glutinous rice, coconut, ginger",Htamane,Htamane,Steak Skewers with Scallion Dipping Sauce,Ginger-Scallion Meatballs With Green Curry Sauce,Coconut Milk–Braised Chicken,Salmon Rice Bowls with Coconut-Ginger Broth,True,True,True
+"coconut milk, agar jelly, sticky rice",Shwe Yin Aye,Shwe Yin Aye,Coconut Milk Sticky Rice with Mangoes,Kauk Nyin Paung,Burmese Coconut Rice,Sticky Rice Stuffing with Chinese Sausage and Shiitakes,True,True,True
+"cauliflower, tomato, turmeric",Burmese Cauliflower Curry,Burmese Cauliflower Curry,Weeknight Red Curry,Roasted Cauliflower with Coconut-Turmeric Relish,Cauliflower Rice,Shaved Cauliflower Salad with Coconut-Turmeric Relish,True,True,True
+"eggplant, tomato, turmeric",Burmese Eggplant Curry,Burmese Eggplant Curry,"Gujarti Eggplant and Sweet Potato ""Lasagna"" with Kadi Sauce",Turkey Shawarma with Tomato Relish and Tahini Sauce,"Indian-Spiced Chicken, Eggplant, and Tomato Skewers","Simple Shrimp, Coconut and Eggplant Curry",True,True,True
+"long beans, tomato, peanut",Burmese Long Bean Salad,Burmese Long Bean Salad,Burmese Potato Salad,Ginger Salad,Burmese Corn Salad,Burmese Tomato Salad,True,True,True
+"corn, tomato, peanut",Burmese Corn Salad,Burmese Corn Salad,Polenta with Mushroom Ragout,Burmese Potato Salad,Ginger Salad,Country Captain with Cauliflower and Peas,True,True,True

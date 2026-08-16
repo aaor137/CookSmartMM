@@ -143,9 +143,6 @@ AUTOCOMPLETE_NOISE_WORDS = {
 }
 
 
-# =========================================================
-# CLEAN ONE INGREDIENT FOR AUTOCOMPLETE
-# =========================================================
 
 def clean_ingredient_for_suggestion(
     ingredient
@@ -1092,10 +1089,6 @@ def register():
         t=get_text()
     )
 
-
-# =========================================================
-# LOGIN
-# =========================================================
 
 @main.route(
     "/login",

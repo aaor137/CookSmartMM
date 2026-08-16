@@ -627,7 +627,82 @@ myanmar_recipes = [
     "Cleaned_Ingredients": (
         "yellow split peas onion garlic chili coriander turmeric salt oil"
     )
+},
+
+
+
+
+{
+    "Title": "Burmese Cauliflower Curry",
+    "Ingredients": (
+        "cauliflower, onion, garlic, ginger, tomato, turmeric, "
+        "chili, oil, fish sauce"
+    ),
+    "Instructions": (
+        "Cook onion, garlic and ginger in oil with turmeric. "
+        "Add tomato and chili. "
+        "Add cauliflower and fish sauce and cook until tender."
+    ),
+    "Image_Name": "burmese-cauliflower-curry",
+    "Cleaned_Ingredients": (
+        "cauliflower onion garlic ginger tomato turmeric chili oil fish sauce"
+    )
+},
+
+{
+    "Title": "Burmese Eggplant Curry",
+    "Ingredients": (
+        "eggplant, onion, garlic, tomato, turmeric, chili, "
+        "fish sauce, oil"
+    ),
+    "Instructions": (
+        "Cook onion and garlic in oil with turmeric. "
+        "Add tomato and chili. "
+        "Add eggplant and fish sauce and simmer until the eggplant is soft."
+    ),
+    "Image_Name": "burmese-eggplant-curry",
+    "Cleaned_Ingredients": (
+        "eggplant onion garlic tomato turmeric chili fish sauce oil"
+    )
+},
+
+{
+    "Title": "Burmese Long Bean Salad",
+    "Ingredients": (
+        "long beans, tomato, onion, peanuts, sesame seeds, garlic, "
+        "lime juice, fish sauce"
+    ),
+    "Instructions": (
+        "Blanch the long beans and cut them into small pieces. "
+        "Mix with tomato, onion, peanuts, sesame seeds and garlic. "
+        "Season with lime juice and fish sauce."
+    ),
+    "Image_Name": "burmese-long-bean-salad",
+    "Cleaned_Ingredients": (
+        "long beans tomato onion peanut sesame garlic lime fish sauce"
+    )
+},
+
+
+{
+    "Title": "Burmese Corn Salad",
+    "Ingredients": (
+        "corn, tomato, onion, peanuts, chili, lime juice, "
+        "fish sauce, coriander"
+    ),
+    "Instructions": (
+        "Cook the corn and allow it to cool. "
+        "Mix with tomato, onion and peanuts. "
+        "Season with chili, lime juice and fish sauce. "
+        "Garnish with coriander."
+    ),
+    "Image_Name": "burmese-corn-salad",
+    "Cleaned_Ingredients": (
+        "corn tomato onion peanut chili lime fish sauce coriander"
+    )
 }
+
+
 
 ]
 
